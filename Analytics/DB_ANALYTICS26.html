@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DB ANALYTICS PAGE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0e2830; --bg2:#133540; --panel:#173f4b; --line:#2c5a66;
+  --ink:#eaf3f0; --mute:#9bb9b8; --gold:#f0b94c; --leaf:#62c096;
+  --head:'Bricolage Grotesque','Segoe UI',system-ui,sans-serif;
+  --body:'Figtree','Segoe UI',system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%}
+body{
+  font-family:var(--body);color:var(--ink);
+  background:
+    radial-gradient(900px 500px at 85% -10%,rgba(98,192,150,.18),transparent 60%),
+    radial-gradient(700px 500px at 0% 100%,rgba(240,185,76,.10),transparent 60%),
+    linear-gradient(180deg,var(--bg),var(--bg2));
+  background-attachment:fixed;
+  position:relative;overflow-x:hidden;
+}
+/* land-parcel patchwork backdrop */
+.parcels{position:fixed;inset:0;z-index:0;opacity:.5;pointer-events:none}
+.wrap{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:64px 24px 48px}
+
+header{margin-bottom:44px}
+.logo{display:inline-flex;align-items:center;gap:10px;color:var(--mute);font-weight:500;font-size:.95rem;margin-bottom:18px}
+.logo i{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--leaf),var(--gold));display:grid;place-items:center}
+.logo svg{width:18px;height:18px}
+h1{
+  font-family:var(--head);font-weight:800;line-height:1;letter-spacing:-.02em;
+  font-size:clamp(2.4rem,7vw,5rem);
+  background:linear-gradient(100deg,#fff 20%,var(--gold) 60%,var(--leaf) 100%);
+  background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;
+  animation:sheen 6s ease-in-out infinite alternate;
+}
+@keyframes sheen{to{background-position:100% 0}}
+.sub{margin-top:16px;color:var(--mute);font-size:1.05rem;max-width:56ch;line-height:1.55}
+
+nav[aria-label="Analytics tabs"]{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}
+.tab{
+  position:relative;display:flex;flex-direction:column;gap:14px;min-height:200px;padding:24px;
+  border-radius:20px;text-decoration:none;color:inherit;
+  background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.02));
+  border:1px solid var(--line);backdrop-filter:blur(6px);
+  transition:transform .25s ease,border-color .25s ease,box-shadow .25s ease;
+  overflow:hidden;
+}
+.tab::before{
+  content:"";position:absolute;left:0;top:0;height:4px;width:100%;
+  background:linear-gradient(90deg,var(--leaf),var(--gold));transform:scaleX(.25);transform-origin:left;transition:transform .35s ease;
+}
+.tab:hover,.tab:focus-visible{transform:translateY(-5px);border-color:var(--gold);box-shadow:0 18px 40px -18px rgba(0,0,0,.7)}
+.tab:hover::before,.tab:focus-visible::before{transform:scaleX(1)}
+.tab:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.icon{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:rgba(98,192,150,.15);color:var(--leaf)}
+.icon svg{width:26px;height:26px}
+.tab h2{font-family:var(--head);font-weight:500;font-size:1.3rem;line-height:1.25}
+.tab p{color:var(--mute);font-size:.95rem;line-height:1.5}
+.go{margin-top:auto;display:flex;align-items:center;justify-content:space-between;font-weight:600;color:var(--gold)}
+.go svg{width:22px;height:22px;transition:transform .25s}
+.tab:hover .go svg{transform:translateX(6px)}
+.badge{position:absolute;top:18px;right:18px;font-size:.78rem;font-weight:600;padding:4px 10px;border-radius:99px;background:rgba(240,185,76,.16);color:var(--gold)}
+.tab.soon{border-style:dashed;background:transparent;cursor:default;opacity:.7}
+.tab.soon:hover{transform:none;box-shadow:none;border-color:var(--line)}
+.tab.soon::before{display:none}
+.tab.soon .icon{background:rgba(255,255,255,.06);color:var(--mute)}
+.tab.soon .badge{background:rgba(255,255,255,.08);color:var(--mute)}
+
+footer{margin-top:56px;color:var(--mute);font-size:.85rem}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<svg class="parcels" width="100%" height="100%" aria-hidden="true">
+  <defs>
+    <pattern id="p" width="180" height="150" patternUnits="userSpaceOnUse">
+      <path d="M0 0H70L90 40H0Z M70 0H180V55L90 40Z M0 40H90L110 110H0Z M90 40L180 55V110H110Z M0 110H110L100 150H0Z M110 110H180V150H100Z"
+            fill="none" stroke="#2c5a66" stroke-width="1"/>
+      <path d="M0 40H90L110 110H0Z" fill="rgba(98,192,150,.06)"/>
+      <path d="M70 0H180V55L90 40Z" fill="rgba(240,185,76,.05)"/>
+    </pattern>
+  </defs>
+  <rect width="100%" height="100%" fill="url(#p)"/>
+</svg>
+
+<div class="wrap">
+  <header>
+    <div class="logo">
+      <i><svg viewBox="0 0 24 24" fill="none" stroke="#0e2830" stroke-width="2.4" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></i>
+      Data &amp; Insights
+    </div>
+    <h1>DB ANALYTICS </h1>
+    <p class="sub">Choose an analysis below to open its dashboard.</p>
+  </header>
+
+  <!-- Tabs are rendered from this list. To add a new tab, add one object. -->
+  <nav aria-label="Analytics tabs" id="tabs"></nav>
+
+  <footer>More analysis tabs will appear here as they are added.</footer>
+</div>
+
+<script>
+const ICONS = {
+  land:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 7l6-3 6 3 6-3v13l-6 3-6-3-6 3z"/><path d="M9 4v13M15 7v13"/></svg>',
+  plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>'
+};
+ICONS.pay = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="13" rx="3"/><path d="M2 11h20M6 15.5h4"/></svg>';
+ICONS.epanta = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22V9"/><path d="M12 9c0-3 2-5 5-5 0 3-2 5-5 5z"/><path d="M12 13c0-2.6-1.8-4.4-4.5-4.4 0 2.6 1.8 4.4 4.5 4.4z"/><path d="M5 22h14"/></svg>';
+ICONS.farmer = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>';
+const ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+
+/* ADD NEW TABS HERE */
+const TABS = [
+  {
+    title: 'Kharif-2026 Land Parcels Analysis',
+    desc: 'Land parcel analytics for the Kharif 2026 season.',
+    href: 'rsk_land_parcel_analytics_k26.html',
+    icon: 'land',
+    badge: 'Live'
+  },
+  {
+    title: 'Survey payments',
+    desc: 'Survey Payments Dashboard.',
+    href: 'DCS_payment_R26.html',
+    icon: 'pay',
+    badge: 'Live'
+  },
+  {
+    title: 'e-Panta Analysis',
+    desc: 'Season, crop, parcel, irrigation and department-wise e-Panta dashboards.',
+    href: 'epanta_home_page.html',
+    icon: 'epanta',
+    badge: 'Live'
+  },
+  {
+    title: 'Farmer Registry',
+    desc: 'Farmer Registry dashboard.',
+    href: 'apfr_farmer_registry_dashboard.html',
+    icon: 'farmer',
+    badge: 'Live'
+  }
+];
+
+const nav = document.getElementById('tabs');
+TABS.forEach(t => {
+  const a = document.createElement('a');
+  a.className = 'tab';
+  a.href = t.href;
+  a.innerHTML =
+    (t.badge ? `<span class="badge">${t.badge}</span>` : '') +
+    `<div class="icon">${ICONS[t.icon] || ICONS.land}</div>` +
+    `<h2>${t.title}</h2><p>${t.desc}</p>` +
+    `<div class="go"><span>Open analysis</span>${ARROW}</div>`;
+  nav.appendChild(a);
+});
+
+/* placeholder for the next tab */
+const s = document.createElement('div');
+s.className = 'tab soon';
+s.innerHTML = `<span class="badge">Coming soon</span><div class="icon">${ICONS.plus}</div><h2>Next analysis</h2><p>New tabs will be added here.</p>`;
+nav.appendChild(s);
+</script>
+</body>
+</html>
