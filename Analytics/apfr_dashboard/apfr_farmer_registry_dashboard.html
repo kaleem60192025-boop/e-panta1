@@ -228,8 +228,18 @@ footer{margin-top:34px;padding-top:20px;border-top:1px solid var(--line);color:v
   </section>
 
   <!-- FARMER SEARCH -->
-  <section id="v-farm" hidden>
+ <section id="v-farm" hidden>
     <div class="seg fmode" id="fMode" role="group" aria-label="Search type"><button type="button" data-act="fmode" data-v="1" aria-pressed="true">1 &middot; Search by Farmer ID</button><button type="button" data-act="fmode" data-v="2" aria-pressed="false">2 &middot; District &rarr; Mandal &rarr; Village &rarr; Khata</button></div>
+
+    <!-- NEW: Pending Registration Land Parcels link -->
+    <div class="pending-link" style="margin:12px 0">
+      <a href="https://kaleem60192025-boop.github.io/e-panta1/Analytics/dash/index.html"
+         target="_blank" rel="noopener noreferrer"
+         style="display:inline-block;padding:10px 16px;border-radius:8px;border:1px solid currentColor;text-decoration:none;font-weight:600">
+        Pending Registration Land Parcels &rarr;
+      </a>
+    </div>
+
     <div id="fm1">
     <div class="fs">
       <h2>Find a farmer</h2>
@@ -252,7 +262,6 @@ footer{margin-top:34px;padding-top:20px;border-top:1px solid var(--line);color:v
       <div id="kOut"></div>
     </div>
   </section>
-
   <footer>Farmers are counted by unique farmer ID. A farmer who owns land in more than one district, mandal or village is counted in each of them, but only once in state totals.<br>Holding-size classes (<span id="u1"></span>): marginal below 2.5, small 2.5&ndash;5, semi-medium 5&ndash;10, medium 10&ndash;25, large 25 and above, based on each farmer&rsquo;s total owned extent in the area shown. District, mandal and village names come from the Local Government Directory (LGD) using the codes in the source file.<br><span id="nfidw"></span>Source: APFR farmer registry extract (farmer ID, farm-ID count and owned extent by village).</footer>
 </main>
 </div></div>
