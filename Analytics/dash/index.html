@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Land Parcel Reconciliation · Executive Dashboard</title>
+<style>
+:root{
+  --ink:#0c2430; --ink-2:#133445; --ink-3:#1d4a5e; --ink-line:#25566b;
+  --ink-text:#c4d6de; --ink-mute:#7f9aa7;
+  --brass:#cfa74e; --brass-2:#e7c779;
+  --paper:#edf1ef; --card:#ffffff; --line:#dbe3e0; --line-2:#eaf0ed;
+  --text:#12232b; --mute:#5c717b;
+  --M:#1f8a63; --M-bg:#dff1e8; --M-ink:#126546;
+  --E:#d9971f; --E-bg:#fbefd3; --E-ink:#8a5a07;
+  --P:#d4553f; --P-bg:#fae0da; --P-ink:#a63a26;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+  --sans:"Segoe UI Variable Text","Segoe UI","Nirmala UI","Noto Sans Telugu","Gautami",system-ui,-apple-system,Roboto,Arial,sans-serif;
+  --sh:0 1px 2px rgba(12,36,48,.05),0 6px 20px rgba(12,36,48,.06);
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font-family:var(--sans);color:var(--text);background:var(--paper);font-size:14px;display:flex;-webkit-font-smoothing:antialiased}
+button{font:inherit;cursor:pointer;color:inherit}
+:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+.num{font-family:var(--serif);font-variant-numeric:lining-nums tabular-nums}
+
+/* ============ sidebar ============ */
+#side{width:284px;flex:none;height:100vh;position:sticky;top:0;display:flex;flex-direction:column;color:var(--ink-text);
+  background:linear-gradient(185deg,#0f2d3b 0%,#0a1f29 100%);border-right:1px solid #06141b}
+.brand{display:flex;gap:12px;align-items:center;padding:22px 20px 18px}
+.brand svg{flex:none}
+.brand b{display:block;color:#fff;font-size:15px;font-weight:600;line-height:1.2}
+.brand span{font-size:12px;color:var(--ink-mute)}
+#nav{flex:1;overflow:auto;padding:4px 12px 16px}
+.grp{font-size:12px;color:var(--ink-mute);margin:18px 10px 6px;letter-spacing:.02em}
+.nav{display:flex;align-items:center;gap:11px;width:100%;text-align:left;background:none;border:0;color:var(--ink-text);padding:10px 12px;border-radius:9px;position:relative;margin-bottom:1px}
+.nav svg{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;opacity:.85}
+.nav .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nav .n{font-size:12px;color:var(--ink-mute);font-variant-numeric:tabular-nums}
+.nav:hover{background:rgba(255,255,255,.06)}
+.nav.on{background:linear-gradient(90deg,rgba(207,167,78,.22),rgba(207,167,78,.05));color:#fff;font-weight:600}
+.nav.on:before{content:"";position:absolute;left:-12px;top:8px;bottom:8px;width:4px;border-radius:0 4px 4px 0;background:var(--brass)}
+.nav.on svg{stroke:var(--brass-2);opacity:1}
+.nav .badge{background:var(--P);color:#fff;border-radius:10px;font-size:11px;padding:1px 8px}
+.nav .badge.zero{background:transparent;color:var(--ink-mute);border:1px solid var(--ink-line)}
+.sf{padding:14px 20px;border-top:1px solid #16384a;font-size:12px;color:var(--ink-mute);line-height:1.5}
+
+/* ============ main ============ */
+#main{flex:1;min-width:0;height:100vh;overflow:auto}
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 32px;
+  background:rgba(237,241,239,.88);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:13px;color:var(--mute);min-width:0}
+.crumbs button{background:none;border:0;padding:0;color:var(--ink-3);font-weight:600}
+.crumbs button:hover{text-decoration:underline}
+.crumbs .sep{color:#aebbc1}
+.crumbs .cur{color:var(--text);font-weight:600}
+.pill{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:22px;padding:7px 14px 7px 12px;color:var(--mute);box-shadow:var(--sh);flex:none}
+.pill svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}
+.pill kbd{margin-left:18px}
+.pill:hover{border-color:var(--brass)}
+kbd{background:#eef2f0;border:1px solid var(--line);border-radius:4px;padding:0 6px;font-size:11.5px;font-family:var(--sans)}
+.wrap{max-width:1320px;margin:0 auto;padding:24px 32px 70px}
+h2.pg{margin:0 0 4px;font-family:var(--serif);font-size:30px;font-weight:600;letter-spacing:-.01em}
+.sub{color:var(--mute);margin:0 0 20px;max-width:760px;line-height:1.5}
+
+/* ============ hero ============ */
+.hero{position:relative;overflow:hidden;border-radius:16px;color:#fff;margin-bottom:18px;padding:26px 30px;display:grid;grid-template-columns:auto minmax(260px,1.2fr) minmax(300px,1fr);gap:30px;align-items:center;
+  background:
+   linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px) 0 0/44px 44px,
+   linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px) 0 0/44px 44px,
+   radial-gradient(900px 340px at 85% -10%,rgba(207,167,78,.28),transparent 60%),
+   linear-gradient(135deg,#0f3142 0%,#0a2230 100%);
+  box-shadow:0 10px 30px rgba(10,34,48,.28)}
+.hero:after{content:"";position:absolute;right:-40px;bottom:-60px;width:260px;height:260px;border:1px solid rgba(207,167,78,.25);transform:rotate(14deg);border-radius:6px;pointer-events:none}
+.hero:before{content:"";position:absolute;right:30px;bottom:-30px;width:180px;height:180px;border:1px solid rgba(207,167,78,.16);transform:rotate(-8deg);border-radius:6px;pointer-events:none}
+.hero>*{position:relative;z-index:1}
+.ringbox{position:relative;width:176px;height:176px}
+.ringbox svg{display:block;transform:rotate(-90deg)}
+.ringbox .ctr{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ringbox .ctr .num{font-size:38px;font-weight:600;line-height:1}
+.ringbox .ctr small{font-size:12px;color:var(--ink-text);margin-top:4px}
+.arc{fill:none;stroke-linecap:butt}
+.first .arc{animation:draw 1.2s cubic-bezier(.2,.7,.2,1) both}
+@keyframes draw{from{stroke-dasharray:0 var(--C)}}
+.h-title{font-family:var(--serif);font-size:27px;font-weight:600;line-height:1.2;margin-bottom:6px}
+.h-sub{color:var(--ink-text);margin-bottom:18px;line-height:1.5;max-width:460px}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 20px}
+.stats div span{display:block;font-size:12px;color:var(--ink-mute)}
+.stats div b{font-family:var(--serif);font-size:23px;font-weight:600;font-variant-numeric:lining-nums tabular-nums}
+.stats div b.neg{color:#f2a897}.stats div b.pos{color:#f4d58b}
+.tiles{display:grid;gap:10px}
+.tile{display:block;width:100%;text-align:left;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:12px 16px;color:#fff;position:relative}
+button.tile:hover{background:rgba(255,255,255,.13)}
+.tile.sel{background:rgba(255,255,255,.18);border-color:var(--brass)}
+.tile .tl{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink-text)}
+.tile .tl i{width:9px;height:9px;border-radius:50%;display:inline-block}
+.tile .tv{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.tile .tv b{font-family:var(--serif);font-size:25px;font-weight:600;font-variant-numeric:lining-nums tabular-nums}
+.tile .tv span{font-size:12.5px;color:var(--ink-text)}
+.tile .tm{font-size:12px;color:var(--ink-mute);margin-top:2px}
+i.M,.dotM{background:#35c48f} i.E{background:#f0b443} i.P{background:#ec7a65}
+
+/* ============ cards / panels ============ */
+.grid2{display:grid;grid-template-columns:1.35fr 1fr;gap:18px;margin-bottom:18px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;margin-bottom:18px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--sh);margin-bottom:18px;overflow:hidden}
+.grid2 .panel,.grid3 .panel{margin-bottom:0}
+.panel.vis{overflow:visible}
+.ph{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:15px 20px;border-bottom:1px solid var(--line-2)}
+.ph h3{margin:0;font-size:15.5px;font-weight:600}
+.ph p{margin:2px 0 0;font-size:12.5px;color:var(--mute)}
+.pb{padding:6px 20px 16px}
+.ins{padding:16px 18px;border-left:4px solid var(--brass);background:#fff;border-radius:12px;border-top:1px solid var(--line);border-right:1px solid var(--line);border-bottom:1px solid var(--line);box-shadow:var(--sh);text-align:left;display:flex;flex-direction:column;justify-content:flex-start;width:100%}
+button.ins:hover{border-color:#b8c7cd;border-left-color:var(--brass)}
+.ins .k{font-size:12.5px;color:var(--mute);margin-bottom:4px}
+.ins .v{font-family:var(--serif);font-size:21px;font-weight:600;line-height:1.2}
+.ins .d{font-size:13px;color:var(--mute);margin-top:4px;line-height:1.45}
+.ins.P{border-left-color:var(--P)} .ins.E{border-left-color:var(--E)} .ins.M{border-left-color:var(--M)}
+
+.rk{display:grid;grid-template-columns:minmax(110px,150px) 1fr 62px;gap:12px;align-items:center;width:100%;background:none;border:0;border-radius:8px;padding:9px 8px;text-align:left}
+.rk:hover{background:#f3f7f6}
+.rk .nm{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rk .nm small{display:block;font-weight:400;color:var(--mute);font-size:12px}
+.rk .pc{font-family:var(--serif);font-size:18px;font-weight:600;text-align:right;font-variant-numeric:lining-nums tabular-nums}
+.sb{display:flex;height:12px;border-radius:6px;overflow:hidden;background:#e5ece9}
+.sb i{display:block;height:100%}
+.sb .M,.bar .M,.stk .M{background:var(--M)} .sb .E,.bar .E,.stk .E{background:var(--E)} .sb .P,.bar .P,.stk .P{background:var(--P)}
+.wl{display:grid;grid-template-columns:1fr 70px;gap:4px 12px;align-items:center;width:100%;background:none;border:0;padding:9px 8px;border-radius:8px;text-align:left}
+.wl:hover{background:#f3f7f6}
+.wl .nm{font-weight:600} .wl .nm small{font-weight:400;color:var(--mute);margin-left:6px}
+.wl .vv{text-align:right;font-family:var(--serif);font-size:17px;font-weight:600;font-variant-numeric:lining-nums tabular-nums}
+.wl .tr{grid-column:1/3;height:6px;border-radius:3px;background:#e5ece9;overflow:hidden}
+.wl .tr i{display:block;height:100%;border-radius:3px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:12.5px;color:var(--mute)}
+.legend span:before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.legend .M:before{background:var(--M)} .legend .E:before{background:var(--E)} .legend .P:before{background:var(--P)}
+
+/* ============ tables ============ */
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{padding:11px 16px;text-align:right;border-bottom:1px solid var(--line-2);white-space:nowrap;font-variant-numeric:tabular-nums}
+th:first-child,td:first-child,th.l,td.l{text-align:left}
+th{font-weight:600;font-size:12.5px;color:var(--mute);background:#f7faf9;cursor:pointer;user-select:none;position:sticky;top:0}
+th:hover{color:var(--text)}
+th .ar{font-size:10px;margin-left:4px;color:var(--brass)}
+tbody tr.dr{cursor:pointer}
+tbody tr.dr:hover{background:#f1f7f6}
+td.name{font-weight:600;color:var(--ink-3)}
+td.M{color:var(--M-ink)} td.E{color:var(--E-ink)} td.P{color:var(--P-ink)}
+tfoot td{font-weight:700;background:#f7faf9}
+.bar{display:inline-flex;height:8px;width:90px;border-radius:4px;overflow:hidden;background:#e5ece9;vertical-align:middle}
+.pct{font-size:12px;color:var(--mute);margin-right:8px}
+.tag{display:inline-block;border-radius:6px;padding:2px 9px;font-size:12px;font-weight:600}
+.tag.M{background:var(--M-bg);color:var(--M-ink)} .tag.E{background:var(--E-bg);color:var(--E-ink)} .tag.P{background:var(--P-bg);color:var(--P-ink)}
+td.tel{font-family:var(--sans);white-space:normal;min-width:200px}
+td.sv{white-space:normal;max-width:260px;min-width:120px;text-align:left;font-size:12.5px;color:#41575f}
+.pager{display:flex;justify-content:space-between;align-items:center;padding:12px 20px;color:var(--mute);font-size:13px}
+.empty{padding:44px 20px;text-align:center;color:var(--mute);line-height:1.5}
+.empty b{display:block;color:var(--text);font-size:16px;margin-bottom:6px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+input[type=search],input[type=text],select{font:inherit;padding:9px 12px;border:1px solid #c9d5d1;border-radius:9px;background:#fff;color:var(--text)}
+input[type=search]{min-width:230px}
+input:focus,select:focus{outline:none;border-color:var(--ink-3);box-shadow:0 0 0 3px rgba(29,74,94,.15)}
+.btn{background:#fff;border:1px solid #c9d5d1;border-radius:9px;padding:9px 14px;font-weight:500}
+.btn:hover{background:#f1f6f4}
+.btn.pri{background:linear-gradient(180deg,#17465a,#0f3142);border-color:#0c2a39;color:#fff;font-weight:600}
+.btn.pri:hover{background:linear-gradient(180deg,#1d5570,#123a4e)}
+.btn:disabled{opacity:.45;cursor:default}
+.tabs{display:flex;gap:6px;margin-bottom:16px}
+.tabs button{background:#fff;border:1px solid var(--line);padding:9px 16px;border-radius:22px;color:var(--mute)}
+.tabs button.on{background:var(--ink);border-color:var(--ink);color:#fff;font-weight:600}
+.note{background:#fff8e6;border:1px solid #f0dca6;border-radius:10px;padding:11px 16px;margin-bottom:16px;color:#6a4d09}
+.hint{color:var(--mute);font-size:12.5px;margin:0;padding:0 20px 16px}
+
+/* ============ khata search ============ */
+.sform{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 16px;padding:20px}
+.sform label{display:block;font-size:12.5px;color:var(--mute);margin-bottom:5px;font-weight:600}
+.sform select,.sform input{width:100%;min-width:0}
+.sform .kh{grid-column:span 2}
+.sform .act{display:flex;gap:8px;align-items:flex-end}
+.ac{position:relative}
+.ac input{font-size:17px;padding:12px 14px 12px 40px;border-radius:11px;font-family:var(--serif);font-weight:600}
+.ac>svg{position:absolute;left:13px;top:12px;width:18px;height:18px;stroke:var(--mute);fill:none;stroke-width:2;stroke-linecap:round}
+.acl{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:20;background:#fff;border:1px solid #b9c9c6;border-radius:12px;box-shadow:0 16px 40px rgba(12,36,48,.22);overflow:hidden;display:none}
+.acl.open{display:block}
+.acl .ah{padding:9px 14px;font-size:12px;color:var(--mute);background:#f5f9f8;border-bottom:1px solid var(--line-2)}
+.acl ul{list-style:none;margin:0;padding:4px;max-height:320px;overflow:auto}
+.acl li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 12px;border-radius:8px;cursor:pointer}
+.acl li .kn{font-family:var(--serif);font-size:17px;font-weight:600}
+.acl li mark{background:rgba(207,167,78,.35);color:inherit;border-radius:3px;padding:0 1px}
+.acl li em{font-style:normal;font-size:12px;color:var(--mute)}
+.acl li.on,.acl li:hover{background:#eaf3f1}
+.acl .none{padding:16px;color:var(--mute);font-size:13px}
+.sum{padding:13px 20px;background:#f7faf9;border-bottom:1px solid var(--line-2)}
+.sum b{font-family:var(--serif);font-size:16px}
+tr.pk{cursor:pointer} tr.pk:hover{background:#f1f7f6} tr.pk.sel{background:#e4f0ee}
+
+.det{border-top:4px solid var(--brass)}
+.dh{padding:18px 22px;display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center;border-bottom:1px solid var(--line-2)}
+.dh h3{margin:0;font-size:20px;font-weight:600}
+.dh .meta{color:var(--mute);font-size:13px}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--line-2);border-bottom:1px solid var(--line-2)}
+.kv div{background:#fff;padding:12px 22px}
+.kv span{display:block;font-size:12px;color:var(--mute)}
+.kv b{font-family:var(--serif);font-size:19px;font-weight:600}
+.lps{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;padding:18px 22px 6px}
+.lp{border-radius:10px;padding:10px 12px;border:1px solid transparent}
+.lp b{display:block;font-family:var(--serif);font-size:17px;font-weight:600;word-break:break-word}
+.lp span{font-size:12px}
+.lp.M{background:var(--M-bg);border-color:#b6dfcc;color:var(--M-ink)}
+.lp.E{background:var(--E-bg);border-color:#f0d594;color:var(--E-ink)}
+.lp.P{background:var(--P-bg);border-color:#f0b9ad;color:var(--P-ink)}
+.lpl{padding:6px 22px 18px}
+
+#load{position:fixed;inset:0;background:linear-gradient(160deg,#0f3142,#07171f);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:50;gap:14px}
+#load .t{font-family:var(--serif);font-size:26px}
+#load .pg{width:300px;height:5px;background:rgba(255,255,255,.14);border-radius:3px;overflow:hidden}
+#load .pg i{display:block;height:100%;width:0;background:var(--brass);transition:width .25s}
+#load .m{color:var(--ink-text);font-size:13px;max-width:420px;text-align:center}
+
+@media (max-width:1100px){.hero{grid-template-columns:auto 1fr}.hero .tiles{grid-column:1/3}.grid2{grid-template-columns:1fr}.sform{grid-template-columns:1fr 1fr}}
+@media (max-width:900px){
+  body{flex-direction:column}
+  #side{width:100%;height:auto;position:static}
+  #nav{display:flex;flex-wrap:wrap;gap:4px;padding-bottom:10px}
+  .grp{width:100%;margin:6px 8px 2px}
+  .nav{width:auto}
+  #main{height:auto;overflow:visible}
+  .top{position:static;padding:12px 16px}.pill{display:none}
+  .wrap{padding:16px}
+  .hero{grid-template-columns:1fr;padding:20px}.hero .tiles{grid-column:auto}
+  .sform{grid-template-columns:1fr}.sform .kh{grid-column:auto}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<aside id="side">
+  <div class="brand">
+    <svg width="38" height="38" viewBox="0 0 38 38" aria-hidden="true"><rect x="1" y="1" width="36" height="36" rx="9" fill="#133445" stroke="#cfa74e" stroke-width="1.4"/><path d="M8 14h22M8 24h22M15 8v22M25 8v22" stroke="#cfa74e" stroke-width="1.2" opacity=".5"/><path d="M15 14h10v10H15z" fill="#cfa74e"/></svg>
+    <div><b>Land Parcel<br>Reconciliation</b><span>APFR · NIC records</span></div>
+  </div>
+  <nav id="nav" aria-label="Dashboard menu"></nav>
+  <div class="sf" id="foot"></div>
+</aside>
+
+<main id="main">
+  <div class="top"><div class="crumbs" id="crumbs"></div>
+    <button class="pill" id="quick" aria-label="Open khata search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>Find a khata number<kbd>/</kbd></button></div>
+  <div class="wrap" id="view"></div>
+</main>
+
+<div id="load">
+  <div class="t">Loading district data</div>
+  <div class="pg"><i id="pgi"></i></div>
+  <div class="m" id="pgm">Starting…</div>
+</div>
+
+<!-- Everything below is district independent: data/manifest.js lists the district files. -->
+<script>
+/* =================== data registry =================== */
+const DistrictData={list:[],register(d){prepare(d);this.list.push(d);}};
+const ST={M:"Matched",E:"Excess APFR",P:"Pending APFR"};
+const KEYS=["M","E","P"];
+const F={id:0,name:1,ident:2,st:3,ap:4,nic:5,apS:6,nicS:7,apK:8,nicK:9};
+const zero=()=>({M:[0,0,0],E:[0,0,0],P:[0,0,0]});
+const addC=(a,b)=>{for(const k of KEYS)for(let i=0;i<3;i++)a[k][i]+=b[k][i];return a;};
+function rowsOf(v){ // village rows are stored as a JSON string; unpacked on first use
+  if(!v._r){const a=JSON.parse(v.f);for(const r of a){if(r[7]==="")r[7]=r[6];if(r[9]==="")r[9]=r[8];}v._r=a;}
+  return v._r;
+}
+function prepare(d){
+  d.id=d.name;d.c=zero();
+  for(const m of d.mandals){m.c=zero();for(const v of m.v)addC(m.c,v.c);addC(d.c,m.c);}
+}
+function tot(c){let f=0,a=0,n=0;for(const k of KEYS){f+=c[k][0];a+=c[k][1];n+=c[k][2];}return{f,a,n};}
+const fmt=n=>n.toLocaleString("en-IN");
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const pc=(a,b,d=1)=>b?(a/b*100).toFixed(d):"0.0";
+const dist=n=>DistrictData.list.find(x=>x.name===n);
+
+/* =================== loader =================== */
+const loadScript=src=>new Promise((res,rej)=>{const s=document.createElement("script");s.src=src;s.charset="utf-8";s.onload=res;s.onerror=()=>rej(new Error(src));document.head.appendChild(s);});
+async function boot(){
+  const pgi=document.getElementById("pgi"),pgm=document.getElementById("pgm");
+  try{await loadScript("data/manifest.js");}catch(e){pgm.textContent="data/manifest.js not found. Keep the data folder next to index.html.";return;}
+  const files=window.DASHBOARD_DISTRICT_FILES||[];let done=0;const failed=[];
+  for(const f of files){
+    pgm.textContent="Loading "+f+" ("+(done+1)+" of "+files.length+")";
+    try{await loadScript("data/"+f);}catch(e){failed.push(f);}
+    done++;pgi.style.width=(done/files.length*100)+"%";
+  }
+  DistrictData.list.sort((a,b)=>a.name.localeCompare(b.name));
+  document.getElementById("load").remove();
+  buildNav();route();
+  if(failed.length)alert("These files could not be loaded:\n"+failed.join("\n"));
+}
+
+/* =================== state / routing =================== */
+const S={view:"home",d:null,m:null,v:null,status:null,q:"",page:0,sort:null,regTab:"null",rf:{d:"",m:"",v:""},
+  sr:{d:"",m:"",v:"",k:"",q:"",res:null,sel:null,msg:""},acIdx:-1,intro:true};
+function go(p){Object.assign(S,{status:null,q:"",page:0,sort:null},p);route();document.getElementById("main").scrollTop=0;}
+function route(){
+  markNav();crumbs();
+  const el=document.getElementById("view");
+  el.innerHTML=S.view==="home"?renderHome():S.view==="reg"?renderReg():S.view==="search"?renderSearch():renderDrill();
+  bind(el);
+  if(S.view==="home"&&S.intro){el.classList.add("first");countUp(el);S.intro=false;}else el.classList.remove("first");
+}
+function countUp(el){
+  if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+  el.querySelectorAll("[data-count]").forEach(n=>{
+    const to=+n.dataset.count,t0=performance.now(),dur=1000;
+    const step=t=>{const p=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-p,3);n.textContent=fmt(Math.round(to*e));if(p<1)requestAnimationFrame(step);};
+    requestAnimationFrame(step);
+  });
+}
+
+/* =================== chrome =================== */
+const IC={
+  home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+  search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
+  map:'<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/>',
+  flag:'<path d="M5 21V4m0 0h11l-2 4 2 4H5"/>'
+};
+const ic=n=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+IC[n]+'</svg>';
+function nullCount(){let n=0;for(const d of DistrictData.list)for(const m of d.mandals)for(const v of m.v)n+=v.nn||0;return n;}
+function buildNav(){
+  const nc=nullCount();
+  let h='<div class="grp">Executive</div><button class="nav" data-v="home">'+ic("home")+'<span class="t">Overview</span></button>';
+  h+='<div class="grp">Search</div><button class="nav" data-v="search">'+ic("search")+'<span class="t">Khata / LP search</span></button>';
+  h+='<div class="grp">District-wise land parcels</div>';
+  for(const d of DistrictData.list)h+='<button class="nav" data-d="'+esc(d.name)+'">'+ic("map")+'<span class="t">'+esc(d.name)+'</span><span class="n">'+fmt(tot(d.c).f)+'</span></button>';
+  h+='<div class="grp">Follow-up</div><button class="nav" data-v="reg">'+ic("flag")+'<span class="t">Registrations to be done</span><span class="badge'+(nc?'':' zero')+'">'+fmt(nc)+'</span></button>';
+  const nv=document.getElementById("nav");nv.innerHTML=h;
+  nv.onclick=e=>{const b=e.target.closest(".nav");if(!b)return;if(b.dataset.d)go({view:"drill",d:b.dataset.d,m:null,v:null});else go({view:b.dataset.v});};
+  let f=0;for(const d of DistrictData.list)f+=tot(d.c).f;
+  document.getElementById("foot").innerHTML=DistrictData.list.length+" districts loaded<br>"+fmt(f)+" farmer records";
+  document.getElementById("quick").onclick=()=>go({view:"search"});
+  document.addEventListener("keydown",e=>{if(e.key==="/"&&!/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)){e.preventDefault();go({view:"search"});setTimeout(()=>{const k=document.getElementById(S.sr.v?"sk":"sd");if(k)k.focus();},30);}});
+  document.addEventListener("click",e=>{if(!e.target.closest(".ac"))closeAc();});
+}
+function markNav(){document.querySelectorAll("#nav .nav").forEach(b=>{b.classList.toggle("on",b.dataset.v?b.dataset.v===S.view:(S.view==="drill"&&b.dataset.d===S.d));});}
+function crumbs(){
+  const c=document.getElementById("crumbs");let h="";
+  const b=(g,t)=>'<button data-go="'+g+'">'+esc(t)+'</button><span class="sep">/</span>';
+  if(S.view==="home")h='<span class="cur">Executive overview</span>';
+  else if(S.view==="search")h=b("home","Overview")+'<span class="cur">Khata / LP search</span>';
+  else if(S.view==="reg")h=b("home","Overview")+'<span class="cur">Registrations to be done</span>';
+  else{h=b("home","Overview");
+    if(!S.m)h+='<span class="cur">'+esc(S.d)+'</span>';
+    else{h+=b("d",S.d);if(!S.v)h+='<span class="cur">'+esc(S.m)+'</span>';else h+=b("m",S.m)+'<span class="cur">'+esc(S.v)+'</span>';}}
+  c.innerHTML=h;
+}
+
+/* =================== visual helpers =================== */
+function donut(c,size){
+  const t=tot(c).f||1,R=size/2-11,C=2*Math.PI*R;let cum=0,h='<svg width="'+size+'" height="'+size+'" viewBox="0 0 '+size+' '+size+'"><circle cx="'+size/2+'" cy="'+size/2+'" r="'+R+'" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="16"/>';
+  const col={M:"#35c48f",E:"#f0b443",P:"#ec7a65"};
+  for(const k of KEYS){const len=c[k][0]/t*C;
+    h+='<circle class="arc" cx="'+size/2+'" cy="'+size/2+'" r="'+R+'" stroke="'+col[k]+'" stroke-width="16" style="--C:'+C+';--len:'+len+'" stroke-dasharray="'+Math.max(0,len-1.5)+' '+C+'" stroke-dashoffset="'+(-cum)+'"/>';cum+=len;}
+  return h+'</svg>';
+}
+function hero(o){ // o:{title,sub,c,selectable}
+  const c=o.c,T=tot(c),gap=T.n-T.a;
+  const tile=k=>{const x=c[k],inner='<div class="tl"><i class="'+k+'"></i>'+ST[k]+'</div><div class="tv"><b class="num" data-count="'+x[0]+'">'+fmt(x[0])+'</b><span>'+pc(x[0],T.f)+'% of farmers</span></div><div class="tm">APFR parcels '+fmt(x[1])+' · NIC parcels '+fmt(x[2])+'</div>';
+    return o.selectable?'<button class="tile'+(S.status===k?' sel':'')+'" data-st="'+k+'">'+inner+'</button>':'<div class="tile">'+inner+'</div>';};
+  return '<section class="hero"><div class="ringbox">'+donut(c,176)+'<div class="ctr"><span class="num">'+pc(c.M[0],T.f)+'%</span><small>fully matched</small></div></div>'+
+    '<div><div class="h-title">'+o.title+'</div><div class="h-sub">'+o.sub+'</div><div class="stats"><div><span>Farmers</span><b data-count="'+T.f+'">'+fmt(T.f)+'</b></div><div><span>Farmers needing action</span><b>'+fmt(c.E[0]+c.P[0])+'</b></div><div><span>APFR land parcels</span><b data-count="'+T.a+'">'+fmt(T.a)+'</b></div><div><span>NIC land parcels</span><b data-count="'+T.n+'">'+fmt(T.n)+'</b></div></div></div>'+
+    '<div class="tiles">'+KEYS.map(tile).join("")+'</div></section>';
+}
+const legend=()=>'<div class="legend"><span class="M">Matched</span><span class="E">Excess APFR: APFR has more parcels than NIC</span><span class="P">Pending APFR: NIC has more parcels than APFR</span></div>';
+const sbar=c=>{const t=tot(c).f||1;return '<div class="sb">'+KEYS.map(k=>'<i class="'+k+'" style="width:'+(c[k][0]/t*100)+'%"></i>').join("")+'</div>';};
+function ranking(items,attrs){ // items:{n,sub,c,a}
+  return items.map(x=>'<button class="rk" '+x.a+'><div class="nm">'+esc(x.n)+(x.sub?'<small>'+esc(x.sub)+'</small>':'')+'</div>'+sbar(x.c)+'<div class="pc">'+pc(x.c.M[0],tot(x.c).f)+'%</div></button>').join("");
+}
+function worklist(items,key,color){ // items:{n,sub,c,a}
+  const arr=items.filter(x=>x.c[key][0]>0).sort((a,b)=>b.c[key][0]-a.c[key][0]).slice(0,8);
+  if(!arr.length)return '<div class="empty">Nothing to show.</div>';
+  const mx=arr[0].c[key][0];
+  return arr.map(x=>'<button class="wl" '+x.a+'><div class="nm">'+esc(x.n)+(x.sub?'<small>'+esc(x.sub)+'</small>':'')+'</div><div class="vv">'+fmt(x.c[key][0])+'</div><div class="tr"><i style="width:'+(x.c[key][0]/mx*100)+'%;background:'+color+'"></i></div></button>').join("");
+}
+const A=(d,m,v)=>'data-d="'+esc(d)+'"'+(m?' data-m="'+esc(m)+'"':'')+(v?' data-v="'+esc(v)+'"':'')+' data-jump';
+
+/* ---------- aggregate table ---------- */
+const SORTERS={name:r=>r.n,total:r=>tot(r.c).f,M:r=>r.c.M[0],E:r=>r.c.E[0],P:r=>r.c.P[0],pct:r=>{const t=tot(r.c).f;return t?r.c.M[0]/t:0},ap:r=>tot(r.c).a,nic:r=>tot(r.c).n};
+function th(label,col,cls){const on=S.sort&&S.sort.col===col;return '<th class="'+(cls||"")+'" data-sort="'+col+'">'+label+(on?'<span class="ar">'+(S.sort.dir>0?"▲":"▼")+'</span>':'')+'</th>';}
+function aggTable(items,label,drillable,totalC){
+  let rows=items.map(x=>({n:x.n||x.name,c:x.c}));
+  if(S.sort){const k=SORTERS[S.sort.col],d=S.sort.dir;rows=rows.slice().sort((a,b)=>{const x=k(a),y=k(b);return d*(typeof x==="string"?x.localeCompare(y):x-y);});}
+  const T=tot(totalC);
+  let h='<div class="tw"><table><thead><tr>'+th(label,"name","l")+th("Farmers","total")+th("Matched","M")+th("Excess","E")+th("Pending","P")+th("Matched %","pct")+th("APFR parcels","ap")+th("NIC parcels","nic")+'</tr></thead><tbody>';
+  for(const r of rows){const t=tot(r.c);
+    h+='<tr'+(drillable?' class="dr" data-n="'+esc(r.n)+'"':'')+'><td class="'+(drillable?'name':'')+'">'+esc(r.n)+'</td><td>'+fmt(t.f)+'</td><td class="M">'+fmt(r.c.M[0])+'</td><td class="E">'+fmt(r.c.E[0])+'</td><td class="P">'+fmt(r.c.P[0])+'</td><td><span class="pct">'+pc(r.c.M[0],t.f)+'%</span><span class="bar">'+KEYS.map(k=>'<i class="'+k+'" style="width:'+(t.f?r.c[k][0]/t.f*100:0)+'%"></i>').join("")+'</span></td><td>'+fmt(t.a)+'</td><td>'+fmt(t.n)+'</td></tr>';}
+  return h+'</tbody><tfoot><tr><td>Total</td><td>'+fmt(T.f)+'</td><td>'+fmt(totalC.M[0])+'</td><td>'+fmt(totalC.E[0])+'</td><td>'+fmt(totalC.P[0])+'</td><td></td><td>'+fmt(T.a)+'</td><td>'+fmt(T.n)+'</td></tr></tfoot></table></div>';
+}
+
+/* ---------- farmer table ---------- */
+const PAGE=100;
+function farmerTable(rows,opts){
+  const q=S.q.trim().toLowerCase();
+  if(q)rows=rows.filter(x=>{const r=x.r;return (r[F.id]||"").includes(q)||r[F.name].toLowerCase().includes(q)||r[F.ident].toLowerCase().includes(q)||r[F.apS].toLowerCase().includes(q)||r[F.nicS].toLowerCase().includes(q);});
+  const total=rows.length,pages=Math.max(1,Math.ceil(total/PAGE));
+  if(S.page>=pages)S.page=pages-1;
+  const slice=rows.slice(S.page*PAGE,S.page*PAGE+PAGE);
+  window._lastRows=rows;
+  if(!total)return opts.empty||'<div class="empty"><b>No farmers to show</b>Try a different status or clear the search.</div>';
+  const loc=opts.loc;
+  let h='<div class="tw"><table><thead><tr><th class="l">Farmer ID</th><th class="l">Farmer name</th><th class="l">Father / identifier</th>'+(loc?'<th class="l">District</th><th class="l">Mandal</th><th class="l">Village</th>':'')+'<th class="l">Status</th><th>APFR parcels</th><th>NIC parcels</th><th class="l">APFR survey nos.</th><th class="l">NIC survey nos.</th><th class="l">APFR khata</th><th class="l">NIC khata</th></tr></thead><tbody>';
+  let ri=S.page*PAGE;
+  for(const x of slice){const r=x.r;
+    h+='<tr'+(opts.pick?' class="pk'+(S.sr.sel===ri?' sel':'')+'" data-ri="'+ri+'" title="Click to see every land parcel"':'')+'><td class="l">'+(r[F.id]==null?'<span class="tag P">NULL</span>':esc(r[F.id]))+'</td><td class="l tel">'+esc(r[F.name])+'</td><td class="l tel">'+esc(r[F.ident])+'</td>'+(loc?'<td class="l">'+esc(x.d)+'</td><td class="l">'+esc(x.m)+'</td><td class="l">'+esc(x.v)+'</td>':'')+'<td class="l"><span class="tag '+r[F.st]+'">'+ST[r[F.st]]+'</span></td><td>'+r[F.ap]+'</td><td>'+r[F.nic]+'</td><td class="sv">'+esc(r[F.apS])+'</td><td class="sv">'+esc(r[F.nicS])+'</td><td class="sv">'+esc(r[F.apK])+'</td><td class="sv">'+esc(r[F.nicK])+'</td></tr>';ri++;}
+  return h+'</tbody></table></div><div class="pager"><span>'+fmt(S.page*PAGE+1)+'–'+fmt(Math.min(total,S.page*PAGE+PAGE))+' of '+fmt(total)+'</span><span><button class="btn" data-pg="-1"'+(S.page?'':' disabled')+'>Previous</button> <button class="btn" data-pg="1"'+(S.page<pages-1?'':' disabled')+'>Next</button></span></div>';
+}
+function csvDownload(name,loc){
+  const rows=window._lastRows||[];
+  const head=["farmer_id","farmer_name","identifier_name",...(loc?["district","mandal","village"]:[]),"status","apfr_lp_count","nic_lp_count","apfr_survey_numbers","nic_survey_numbers","apfr_khata_numbers","nic_khata_numbers"];
+  const q=v=>'"'+String(v==null?"":v).replace(/"/g,'""')+'"';
+  const lines=[head.join(",")];
+  for(const x of rows){const r=x.r;lines.push([r[F.id],r[F.name],r[F.ident],...(loc?[x.d,x.m,x.v]:[]),ST[r[F.st]],r[F.ap],r[F.nic],r[F.apS],r[F.nicS],r[F.apK],r[F.nicK]].map(q).join(","));}
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+lines.join("\n")],{type:"text/csv;charset=utf-8"}));a.download=name+".csv";a.click();URL.revokeObjectURL(a.href);
+}
+
+/* =================== views =================== */
+function allMandals(){const o=[];for(const d of DistrictData.list)for(const m of d.mandals)o.push({n:m.n,sub:d.name,c:m.c,a:A(d.name,m.n)});return o;}
+function renderHome(){
+  const L=DistrictData.list,all=zero();for(const d of L)addC(all,d.c);
+  const nM=L.reduce((a,d)=>a+d.mandals.length,0);
+  let h='<h2 class="pg">Reconciliation overview</h2><p class="sub">How well APFR land parcel records agree with NIC records, and where the work is. Click any district, mandal or village to open it.</p>';
+  h+=hero({title:'<span class="num" style="font-size:1.15em">'+pc(all.M[0],tot(all).f)+'%</span> of farmers are fully reconciled',sub:L.length+' districts · '+fmt(nM)+' mandals. '+fmt(all.E[0]+all.P[0])+' farmers still need attention.',c:all});
+  // insights
+  const D=L.map(d=>({d,t:tot(d.c).f}));
+  const byPend=D.slice().sort((a,b)=>b.d.c.P[0]-a.d.c.P[0])[0];
+  const byExc=D.slice().sort((a,b)=>b.d.c.E[0]/b.t-a.d.c.E[0]/a.t)[0];
+  const best=D.slice().sort((a,b)=>b.d.c.M[0]/b.t-a.d.c.M[0]/a.t)[0];
+  const worst=D.slice().sort((a,b)=>a.d.c.M[0]/a.t-b.d.c.M[0]/b.t)[0];
+  const ins=(cls,k,v,dsc,d)=>'<button class="ins '+cls+'" data-jump data-d="'+esc(d.name)+'"><div class="k">'+k+'</div><div class="v">'+esc(v)+'</div><div class="d">'+dsc+'</div></button>';
+  h+='<div class="grid3">'+
+    ins("P","Largest pending backlog",byPend.d.name,fmt(byPend.d.c.P[0])+' farmers are pending in APFR ('+pc(byPend.d.c.P[0],byPend.t)+'% of the district).',byPend.d)+
+    ins("E","Highest excess rate",byExc.d.name,pc(byExc.d.c.E[0],byExc.t)+'% of farmers have more parcels in APFR than NIC ('+fmt(byExc.d.c.E[0])+').',byExc.d)+
+    ins("M","Best reconciled",best.d.name,pc(best.d.c.M[0],best.t)+'% of farmers are fully matched.',best.d)+
+    ins("P","Needs the most attention",worst.d.name,'Only '+pc(worst.d.c.M[0],worst.t)+'% matched, the lowest of all districts.',worst.d)+'</div>';
+  // ranking + status mix
+  const rk=L.map(d=>({n:d.name,sub:fmt(tot(d.c).f)+' farmers',c:d.c,a:A(d.name)})).sort((a,b)=>b.c.M[0]/tot(b.c).f-a.c.M[0]/tot(a.c).f);
+  h+='<div class="panel"><div class="ph"><div><h3>District league table</h3><p>Ranked by share of farmers fully matched</p></div>'+legend()+'</div><div class="pb">'+ranking(rk)+'</div></div>';
+  const M=allMandals();
+  h+='<div class="grid2" style="grid-template-columns:1fr 1fr"><div class="panel"><div class="ph"><div><h3>Mandals with most pending farmers</h3><p>NIC has parcels not yet in APFR</p></div></div><div class="pb">'+worklist(M,"P","var(--P)")+'</div></div>'+
+    '<div class="panel"><div class="ph"><div><h3>Mandals with most excess farmers</h3><p>APFR has parcels not found in NIC</p></div></div><div class="pb">'+worklist(M,"E","var(--E)")+'</div></div></div>';
+  h+='<div class="panel"><div class="ph"><h3>District-wise detail</h3><span style="color:var(--mute);font-size:12.5px">Click a column to sort</span></div>'+aggTable(L.map(d=>({n:d.name,c:d.c})),"District",true,all)+'</div>';
+  return h;
+}
+
+function renderDrill(){
+  const d=dist(S.d);if(!d)return '<div class="empty"><b>District not found</b></div>';
+  const m=S.m?d.mandals.find(x=>x.n===S.m):null;
+  const v=(m&&S.v)?m.v.find(x=>x.n===S.v):null;
+  let h="";
+  if(!m){
+    h+='<h2 class="pg">'+esc(d.name)+'</h2><p class="sub">Land parcel reconciliation by mandal. Click a mandal to open its villages.</p>';
+    h+=hero({title:esc(d.name)+' district',sub:d.mandals.length+' mandals · '+fmt(tot(d.c).f)+' farmers.',c:d.c});
+    const it=d.mandals.map(x=>({n:x.n,c:x.c,a:A(d.name,x.n)}));
+    h+='<div class="grid2" style="grid-template-columns:1fr 1fr"><div class="panel"><div class="ph"><div><h3>Most pending</h3><p>Mandals to prioritise for APFR registration</p></div></div><div class="pb">'+worklist(it,"P","var(--P)")+'</div></div><div class="panel"><div class="ph"><div><h3>Most excess</h3><p>Mandals with APFR parcels missing in NIC</p></div></div><div class="pb">'+worklist(it,"E","var(--E)")+'</div></div></div>';
+    h+='<div class="panel"><div class="ph"><h3>All mandals</h3>'+legend()+'</div>'+aggTable(d.mandals,"Mandal",true,d.c)+'</div>';
+  } else if(!v){
+    h+='<h2 class="pg">'+esc(m.n)+'</h2><p class="sub">'+esc(d.name)+' district. Click a village to see its farmers.</p>';
+    h+=hero({title:esc(m.n)+' mandal',sub:m.v.length+' villages · '+fmt(tot(m.c).f)+' farmers.',c:m.c});
+    const it=m.v.map(x=>({n:x.n,c:x.c,a:A(d.name,m.n,x.n)}));
+    h+='<div class="grid2" style="grid-template-columns:1fr 1fr"><div class="panel"><div class="ph"><div><h3>Most pending</h3><p>Villages to prioritise</p></div></div><div class="pb">'+worklist(it,"P","var(--P)")+'</div></div><div class="panel"><div class="ph"><div><h3>Most excess</h3><p>Villages with APFR-only parcels</p></div></div><div class="pb">'+worklist(it,"E","var(--E)")+'</div></div></div>';
+    h+='<div class="panel"><div class="ph"><h3>All villages</h3>'+legend()+'</div>'+aggTable(m.v,"Village",true,m.c)+'</div>';
+  } else {
+    h+='<h2 class="pg">'+esc(v.n)+'</h2><p class="sub">'+esc(m.n)+' mandal, '+esc(d.name)+' district. Click Matched, Excess or Pending to filter the farmer list.</p>';
+    h+=hero({title:esc(v.n)+' village',sub:fmt(tot(v.c).f)+' farmers. To look up one khata number, use Khata / LP search.',c:v.c,selectable:true});
+    let rows=rowsOf(v).map(r=>({r}));if(S.status)rows=rows.filter(x=>x.r[F.st]===S.status);
+    h+='<div class="panel"><div class="ph"><h3>Farmers'+(S.status?' · '+ST[S.status]:'')+'</h3><div class="tools"><input type="search" id="q" placeholder="Search ID, name, survey no." value="'+esc(S.q)+'" aria-label="Search farmers"><button class="btn" data-clr>Show all</button><button class="btn" data-csv="'+esc(v.n)+'">Download CSV</button></div></div>'+farmerTable(rows,{loc:false})+'</div>';
+  }
+  return h;
+}
+
+function allRows(pre,filter){const out=[];for(const d of DistrictData.list)for(const m of d.mandals)for(const v of m.v){if(!pre(d.name,m.n,v))continue;for(const r of rowsOf(v))if(filter(r))out.push({r,d:d.name,m:m.n,v:v.n});}return out;}
+function renderReg(){
+  let checked=0;for(const d of DistrictData.list)checked+=tot(d.c).f;
+  const nulls=allRows((dn,mn,v)=>v.nn>0,r=>r[F.id]==null);
+  const pend=zero();for(const d of DistrictData.list)addC(pend,d.c);
+  let h='<h2 class="pg">Registrations to be done</h2><p class="sub">Farmers who still need to be registered or corrected.</p>';
+  h+='<div class="tabs"><button data-rt="null" class="'+(S.regTab==="null"?'on':'')+'">Farmer ID is null ('+fmt(nulls.length)+')</button><button data-rt="pend" class="'+(S.regTab==="pend"?'on':'')+'">Pending APFR ('+fmt(pend.P[0])+')</button></div>';
+  if(S.regTab==="null"){
+    const byD=DistrictData.list.map(d=>({n:d.name,k:d.mandals.reduce((a,m)=>a+m.v.reduce((b,v)=>b+(v.nn||0),0),0),t:tot(d.c).f}));
+    h+='<div class="panel"><div class="ph"><h3>Records with no Farmer ID</h3><div class="tools"><input type="search" id="q" placeholder="Search name, survey no." value="'+esc(S.q)+'"><button class="btn" data-csv="farmer_id_null" data-loc="1">Download CSV</button></div></div><div class="tw"><table><thead><tr><th>District</th><th>Records checked</th><th>Farmer ID null</th></tr></thead><tbody>'+byD.map(x=>'<tr><td>'+esc(x.n)+'</td><td>'+fmt(x.t)+'</td><td class="'+(x.k?'P':'')+'">'+fmt(x.k)+'</td></tr>').join("")+'</tbody></table></div></div>';
+    const empty='<div class="empty"><b>No null Farmer IDs found</b>All '+fmt(checked)+' records in the loaded district files have a Farmer ID. A record with a blank, null or zero ID will appear here automatically when you load new data.</div>';
+    h+='<div class="panel"><div class="ph"><h3>Farmers to register</h3></div>'+farmerTable(nulls,{loc:true,empty})+'</div>';
+  } else {
+    const ds=DistrictData.list,d=S.rf.d?dist(S.rf.d):null,m=d&&S.rf.m?d.mandals.find(x=>x.n===S.rf.m):null;
+    const opt=(arr,sel,all)=>'<option value="">'+all+'</option>'+arr.map(x=>'<option'+(x===sel?' selected':'')+'>'+esc(x)+'</option>').join("");
+    h+='<div class="panel"><div class="ph"><h3>Pending APFR farmers</h3><div class="tools"><select id="fd">'+opt(ds.map(x=>x.name),S.rf.d,"All districts")+'</select><select id="fm"'+(d?'':' disabled')+'>'+opt(d?d.mandals.map(x=>x.n):[],S.rf.m,"All mandals")+'</select><select id="fv"'+(m?'':' disabled')+'>'+opt(m?m.v.map(x=>x.n):[],S.rf.v,"All villages")+'</select><input type="search" id="q" placeholder="Search ID, name, survey no." value="'+esc(S.q)+'"><button class="btn" data-csv="pending_apfr" data-loc="1">Download CSV</button></div></div>';
+    const rows=allRows((dn,mn,v)=>v.c.P[0]>0&&(!S.rf.d||dn===S.rf.d)&&(!S.rf.m||mn===S.rf.m)&&(!S.rf.v||v.n===S.rf.v),r=>r[F.st]==="P");
+    h+=farmerTable(rows,{loc:true})+'</div>';
+  }
+  return h;
+}
+
+/* =================== khata search =================== */
+const svList=s=>String(s||"").split(",").map(x=>x.trim()).filter(Boolean);
+const toks=s=>svList(s).map(x=>x.toLowerCase());
+function selVillage(){const d=S.sr.d?dist(S.sr.d):null,m=d&&S.sr.m?d.mandals.find(x=>x.n===S.sr.m):null;return m&&S.sr.v?m.v.find(x=>x.n===S.sr.v):null;}
+function khataIndex(v){ // [{t:text,k:lower,c:farmerCount}] sorted numerically
+  if(!v._k){const mp=new Map();
+    for(const r of rowsOf(v)){const seen=new Set([...svList(r[F.apK]),...svList(r[F.nicK])]);
+      for(const t of seen){const k=t.toLowerCase();const e=mp.get(k);if(e)e.c++;else mp.set(k,{t,k,c:1});}}
+    v._k=[...mp.values()].sort((a,b)=>{const x=parseFloat(a.t),y=parseFloat(b.t);return(isNaN(x)||isNaN(y))?a.t.localeCompare(b.t):(x-y)||a.t.localeCompare(b.t);});}
+  return v._k;
+}
+function suggestions(q){
+  const v=selVillage();if(!v)return null;
+  const idx=khataIndex(v);q=q.trim().toLowerCase();let out;
+  if(!q)out=idx.slice(0,12);
+  else{const pre=[],con=[];for(const e of idx){if(e.k.startsWith(q))pre.push(e);else if(e.k.includes(q))con.push(e);if(pre.length>=12)break;}out=pre.concat(con).slice(0,12);}
+  return{out,total:idx.length,vname:v.n};
+}
+function hl(t,q){q=q.trim();if(!q)return esc(t);const i=t.toLowerCase().indexOf(q.toLowerCase());if(i<0)return esc(t);return esc(t.slice(0,i))+'<mark>'+esc(t.slice(i,i+q.length))+'</mark>'+esc(t.slice(i+q.length));}
+function openAc(){
+  const box=document.getElementById("acl");if(!box)return;
+  const s=suggestions(S.sr.k);
+  if(!s){box.innerHTML='<div class="none">Select a district, mandal and village to see the khata numbers in that village.</div>';box.classList.add("open");return;}
+  const q=S.sr.k;
+  if(!s.out.length){box.innerHTML='<div class="ah">'+fmt(s.total)+' khata numbers in '+esc(s.vname)+'</div><div class="none">No khata number in '+esc(s.vname)+' contains “'+esc(q)+'”.</div>';box.classList.add("open");return;}
+  box.innerHTML='<div class="ah">'+(q.trim()?'Khata numbers in '+esc(s.vname)+' matching “'+esc(q)+'”':fmt(s.total)+' khata numbers in '+esc(s.vname)+'. Start typing to narrow down.')+'</div><ul role="listbox">'+
+    s.out.map((e,i)=>'<li role="option" data-k="'+esc(e.t)+'" class="'+(i===S.acIdx?'on':'')+'"><span class="kn">'+hl(e.t,q)+'</span><em>'+e.c+' farmer'+(e.c>1?'s':'')+'</em></li>').join("")+'</ul>';
+  box.classList.add("open");
+}
+function closeAc(){const b=document.getElementById("acl");if(b)b.classList.remove("open");S.acIdx=-1;}
+function runSearch(keepFocus){
+  const R=S.sr,kk=R.k.trim().toLowerCase(),qq=R.q.trim().toLowerCase();
+  R.sel=null;S.page=0;closeAc();clearTimeout(S.tm);
+  if(!R.d){R.res=null;R.msg="Choose a district first.";return route();}
+  if(!R.v&&!kk&&!qq){R.res=null;R.msg="Enter a khata number, or pick a village to see all its farmers.";return route();}
+  const go=document.getElementById("go");if(go)go.textContent="Searching…";
+  setTimeout(()=>{
+    const res=[],d=dist(R.d);
+    for(const m of d.mandals){if(R.m&&m.n!==R.m)continue;
+      for(const v of m.v){if(R.v&&v.n!==R.v)continue;
+        for(const r of rowsOf(v)){
+          if(kk&&!(toks(r[F.apK]).includes(kk)||toks(r[F.nicK]).includes(kk)))continue;
+          if(qq&&!((r[F.id]||"").includes(qq)||r[F.name].toLowerCase().includes(qq)||r[F.ident].toLowerCase().includes(qq)||r[F.apS].toLowerCase().includes(qq)||r[F.nicS].toLowerCase().includes(qq)))continue;
+          res.push({r,d:d.name,m:m.n,v:v.n});}}}
+    R.res=res;R.msg="";if(res.length)R.sel=0;
+    route();
+    if(keepFocus){const i=document.getElementById("sk");if(i){S.skipOpen=true;i.focus();const n=i.value.length;i.setSelectionRange(n,n);}}
+  },15);
+}
+function lpDetail(x){
+  const r=x.r,ap=svList(r[F.apS]),ni=svList(r[F.nicS]);
+  const A=new Set(ap.map(s=>s.toLowerCase())),N=new Set(ni.map(s=>s.toLowerCase()));
+  const all=[],seen=new Set();for(const s of ap.concat(ni)){const k=s.toLowerCase();if(!seen.has(k)){seen.add(k);all.push(s);}}
+  let nM=0,nE=0,nP=0;
+  const tiles=all.map(s=>{const k=s.toLowerCase(),a=A.has(k),n=N.has(k),c=a&&n?"M":a?"E":"P";if(c==="M")nM++;else if(c==="E")nE++;else nP++;
+    return '<div class="lp '+c+'"><b>'+esc(s)+'</b><span>'+(c==="M"?"In APFR and NIC":c==="E"?"Only in APFR":"Only in NIC")+'</span></div>';}).join("");
+  return '<div class="panel det" id="detail"><div class="dh"><h3>'+esc(r[F.name])+'</h3><span class="meta">Father / identifier: '+esc(r[F.ident])+'</span><span class="meta">Farmer ID: '+(r[F.id]==null?'<span class="tag P">NULL</span>':esc(r[F.id]))+'</span><span class="tag '+r[F.st]+'">'+ST[r[F.st]]+'</span></div>'+
+    '<div class="kv"><div><span>Location</span><b style="font-size:15px;font-family:var(--sans)">'+esc(x.v)+', '+esc(x.m)+'</b></div><div><span>APFR khata</span><b>'+esc(r[F.apK])+'</b></div><div><span>NIC khata</span><b>'+esc(r[F.nicK])+'</b></div><div><span>APFR parcels</span><b>'+r[F.ap]+'</b></div><div><span>NIC parcels</span><b>'+r[F.nic]+'</b></div></div>'+
+    '<div class="lps">'+(tiles||'<div class="empty" style="grid-column:1/-1">No survey numbers recorded.</div>')+'</div><div class="lpl legend"><span class="M">Matched '+nM+'</span><span class="E">Only in APFR '+nE+'</span><span class="P">Only in NIC '+nP+'</span></div></div>';
+}
+function renderSearch(){
+  const R=S.sr,ds=DistrictData.list,d=R.d?dist(R.d):null,m=d&&R.m?d.mandals.find(x=>x.n===R.m):null;
+  const opt=(arr,sel,all)=>'<option value="">'+all+'</option>'+arr.map(x=>'<option'+(x===sel?' selected':'')+'>'+esc(x)+'</option>').join("");
+  let h='<h2 class="pg">Khata / LP search</h2><p class="sub">Choose a district, mandal and village, then start typing a khata number. The khata numbers in that village appear as you type; pick one to see every land parcel recorded for it in APFR and NIC.</p>';
+  h+='<div class="panel vis"><div class="sform">'+
+    '<div><label for="sd">District</label><select id="sd">'+opt(ds.map(x=>x.name),R.d,"Select district")+'</select></div>'+
+    '<div><label for="sm">Mandal</label><select id="sm"'+(d?'':' disabled')+'>'+opt(d?d.mandals.map(x=>x.n):[],R.m,"All mandals")+'</select></div>'+
+    '<div><label for="sv">Village</label><select id="sv"'+(m?'':' disabled')+'>'+opt(m?m.v.map(x=>x.n):[],R.v,"All villages")+'</select></div>'+
+    '<div class="act"><button class="btn pri" id="go" style="flex:1">Search</button><button class="btn" id="rs">Clear</button></div>'+
+    '<div class="kh"><label for="sk">Khata number</label><div class="ac"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="text" id="sk" inputmode="text" autocomplete="off" placeholder="'+(R.v?'Type a khata number, e.g. 12':'Select a village first')+'" value="'+esc(R.k)+'" role="combobox" aria-expanded="false" aria-controls="acl"><div class="acl" id="acl"></div></div></div>'+
+    '<div class="kh"><label for="sq">Farmer ID, name or survey number (optional)</label><input type="text" id="sq" autocomplete="off" value="'+esc(R.q)+'"></div></div>'+
+    '<p class="hint">Use <kbd>↑</kbd> <kbd>↓</kbd> and <kbd>Enter</kbd> to choose a suggestion. If you leave the village empty, the whole mandal or district is searched.</p></div>';
+  if(R.msg)h+='<div class="note">'+esc(R.msg)+'</div>';
+  if(R.res){
+    const res=R.res;
+    if(!res.length)h+='<div class="panel"><div class="empty"><b>No records found</b>Check the khata number and village, or leave the village empty to search the whole mandal.</div></div>';
+    else{let ap=0,ni=0;const vs=new Set();for(const x of res){ap+=x.r[F.ap];ni+=x.r[F.nic];vs.add(x.m+"|"+x.v);}
+      if(R.sel!=null&&res[R.sel])h+=lpDetail(res[R.sel]);
+      h+='<div class="panel"><div class="ph"><h3>Farmers with this khata</h3><div class="tools"><button class="btn" data-csv="khata_search" data-loc="1">Download CSV</button></div></div><div class="sum"><b>'+fmt(res.length)+'</b> farmer record'+(res.length>1?'s':'')+' in <b>'+fmt(vs.size)+'</b> village'+(vs.size>1?'s':'')+' · APFR parcels <b>'+fmt(ap)+'</b> · NIC parcels <b>'+fmt(ni)+'</b>'+(res.length>1?' · click a row to switch farmer':'')+'</div>'+farmerTable(res,{loc:true,pick:true})+'</div>';}
+  }
+  return h;
+}
+
+/* =================== events =================== */
+function bind(el){
+  el.onclick=e=>{
+    const t=e.target;let b;
+    if((b=t.closest("[data-jump]"))){go({view:"drill",d:b.dataset.d,m:b.dataset.m||null,v:b.dataset.v||null});return;}
+    if((b=t.closest("[data-go]"))){const g=b.dataset.go;if(g==="home")go({view:"home"});else if(g==="search")go({view:"search"});return;}
+    if((b=t.closest("tr.dr"))){const n=b.dataset.n;if(S.view==="home")go({view:"drill",d:n,m:null,v:null});else if(!S.m)go({m:n,v:null});else go({v:n});return;}
+    if((b=t.closest("tr.pk"))){S.sr.sel=+b.dataset.ri;route();const dd=document.getElementById("detail");if(dd)dd.scrollIntoView({block:"start"});return;}
+    if((b=t.closest(".acl li"))){S.sr.k=b.dataset.k;runSearch(false);return;}
+    if(t.closest("#go")){runSearch(false);return;}
+    if(t.closest("#rs")){S.sr={d:"",m:"",v:"",k:"",q:"",res:null,sel:null,msg:""};S.page=0;route();return;}
+    if((b=t.closest("[data-sort]"))){const c=b.dataset.sort;S.sort=(S.sort&&S.sort.col===c)?{col:c,dir:-S.sort.dir}:{col:c,dir:c==="name"?1:-1};route();return;}
+    if((b=t.closest("[data-st]"))){S.status=(S.status===b.dataset.st)?null:b.dataset.st;S.page=0;route();return;}
+    if(t.closest("[data-clr]")){S.status=null;S.q="";S.page=0;route();return;}
+    if((b=t.closest("[data-pg]"))){S.page+=+b.dataset.pg;route();return;}
+    if((b=t.closest("[data-rt]"))){S.regTab=b.dataset.rt;S.q="";S.page=0;route();return;}
+    if((b=t.closest("[data-csv]"))){csvDownload(b.dataset.csv,!!b.dataset.loc);return;}
+  };
+  const q=el.querySelector("#q");
+  if(q){let tm;q.oninput=()=>{clearTimeout(tm);tm=setTimeout(()=>{const pos=q.selectionStart;S.q=q.value;S.page=0;route();const n=document.getElementById("q");n.focus();n.setSelectionRange(pos,pos);},250);};}
+  const sd=el.querySelector("#sd");
+  if(sd){
+    const focusK=()=>{const k=document.getElementById("sk");if(k)k.focus();};
+    sd.onchange=()=>{Object.assign(S.sr,{d:sd.value,m:"",v:"",k:"",res:null,msg:""});route();};
+    el.querySelector("#sm").onchange=e=>{Object.assign(S.sr,{m:e.target.value,v:"",k:"",res:null,msg:""});route();};
+    el.querySelector("#sv").onchange=e=>{Object.assign(S.sr,{v:e.target.value,k:"",res:null,msg:""});route();if(S.sr.v){focusK();openAc();}};
+    const sq=el.querySelector("#sq");sq.oninput=()=>{S.sr.q=sq.value;};sq.onkeydown=e=>{if(e.key==="Enter"){S.sr.q=sq.value;runSearch(false);}};
+    const sk=el.querySelector("#sk");
+    sk.onfocus=()=>{if(S.skipOpen){S.skipOpen=false;return;}S.acIdx=-1;openAc();};
+    sk.oninput=()=>{S.sr.k=sk.value;S.acIdx=-1;openAc();clearTimeout(S.tm);
+      const v=selVillage();if(v&&sk.value.trim()){const k=sk.value.trim().toLowerCase();if(khataIndex(v).some(x=>x.k===k))S.tm=setTimeout(()=>runSearch(true),450);}};
+    sk.onkeydown=e=>{
+      const items=[...document.querySelectorAll("#acl li")];
+      if(e.key==="ArrowDown"){e.preventDefault();if(!document.getElementById("acl").classList.contains("open"))openAc();S.acIdx=Math.min(items.length-1,S.acIdx+1);}
+      else if(e.key==="ArrowUp"){e.preventDefault();S.acIdx=Math.max(0,S.acIdx-1);}
+      else if(e.key==="Escape"){closeAc();return;}
+      else if(e.key==="Enter"){e.preventDefault();clearTimeout(S.tm);if(S.acIdx>=0&&items[S.acIdx])S.sr.k=items[S.acIdx].dataset.k;else S.sr.k=sk.value;runSearch(false);return;}
+      else return;
+      items.forEach((li,i)=>li.classList.toggle("on",i===S.acIdx));
+      if(items[S.acIdx]){items[S.acIdx].scrollIntoView({block:"nearest"});}
+    };
+  }
+  const fd=el.querySelector("#fd");
+  if(fd){fd.onchange=()=>{S.rf={d:fd.value,m:"",v:""};S.page=0;route();};el.querySelector("#fm").onchange=e=>{S.rf.m=e.target.value;S.rf.v="";S.page=0;route();};el.querySelector("#fv").onchange=e=>{S.rf.v=e.target.value;S.page=0;route();};}
+}
+document.getElementById("crumbs").onclick=e=>{const b=e.target.closest("[data-go]");if(!b)return;const g=b.dataset.go;
+  if(g==="home")go({view:"home"});else if(g==="d")go({view:"drill",m:null,v:null});else if(g==="m")go({view:"drill",v:null});};
+boot();
+</script>
+<script src="aadhaar_district.js"></script>
+</body>
+</html>
