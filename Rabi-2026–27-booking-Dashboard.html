@@ -1,0 +1,157 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rabi 2026–27 Booking Dashboard</title>
+<meta name="claude:search" content="A date-wise dashboard of district land parcels and extent booked in Rabi 2026–27. Pick a report date, compare districts on a field map, ranking and table, and add new dates to see change over time.">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#fff;--card:#fff;--ink:#0d2b2a;--mut:#546b68;--line:#cfdad5;--head:#fff;--on:#0d2b2a;--acc:#c98a00;--lo:#dbe7e1;--hi:#0f7a5a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Archivo,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+header{background:var(--head);color:var(--on);padding:24px max(16px,calc(50% - 584px)) 16px;border-bottom:1px solid var(--line)}
+h1{font-stretch:118%;font-size:clamp(26px,4.5vw,46px);line-height:1.08;margin:0 0 8px;font-weight:800}
+main{max-width:1200px;margin:0 auto;padding:0 16px 32px}
+h2{font-size:19px;margin:0 0 4px;font-stretch:110%}p{margin:4px 0}.m{color:var(--mut)}
+section{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:18px;margin-top:16px}
+.k{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));padding:0;margin:0;border-top:5px solid var(--acc)}
+.k div{padding:16px 18px}.k b{display:block;font-size:34px;font-stretch:80%}
+select,button,textarea,input{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:4px;padding:7px 10px}
+button{cursor:pointer}button[aria-pressed=true]{background:var(--ink);color:var(--card)}
+:focus-visible{outline:3px solid var(--acc)}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:14px}
+#geo{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(220px,1fr);gap:18px;margin-top:10px}@media(max-width:720px){#geo{grid-template-columns:1fr}}svg{width:100%;height:auto}svg g{cursor:pointer}#list{max-height:560px;overflow:auto;font-size:13px}#list div{display:flex;gap:8px;padding:4px 0;border-bottom:1px solid var(--line)}#list b{margin-left:auto}.s{display:inline-block;width:22px;height:22px;border-radius:50%;text-align:center;line-height:22px;font-size:11px;font-weight:700;flex:none}#leg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;margin-top:8px}#leg .s{width:14px;height:14px;vertical-align:-2px;margin-right:5px}
+#sel{min-height:1.5em;font-weight:600;margin-top:8px}
+.r{display:grid;grid-template-columns:minmax(110px,230px) 1fr 62px;gap:10px;align-items:center;font-size:13px;padding:3px 0}
+.t{height:14px;background:var(--lo);position:relative}.t i{position:absolute;inset:0 auto 0 0;background:var(--hi)}.t u{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--acc)}
+.x{overflow:auto}table{border-collapse:collapse;width:100%;font-size:13px}th,td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}th:first-child,td:first-child{text-align:left}th button{border:0;padding:0;background:none;font-weight:700}
+textarea{width:100%;min-height:110px}
+.x{max-height:620px;border:1px solid var(--line);border-radius:6px}#tb{font-size:14px;border-collapse:separate;border-spacing:0}
+#tb th{position:sticky;top:0;background:#0b4f4a;color:#fff;z-index:2;white-space:normal;vertical-align:bottom}#tb th button{color:#fff}
+#tb td{background:#fff}#tb tr:nth-child(odd) td{background:#f4f8f6}#tb tr:hover td{background:#fff4d6}
+#tb td:first-child{position:sticky;left:0;font-weight:600;border-right:1px solid var(--line)}
+#tb tr.tot td{position:sticky;bottom:0;background:#ffe7a3;font-weight:800;font-size:15px;border-top:3px solid #0b4f4a}
+.pill{display:inline-block;min-width:62px;padding:1px 8px;border-radius:10px;font-weight:700}
+</style></head><body>
+<header><h1>Rabi 2026–27 land booking</h1><p>District-wise land parcels (LPs) and extent booked, by report date</p>
+<div class="bar"><label for="date">Report date</label><input type="date" id="date"><button id="latest">Latest</button><span id="dn" role="status"></span></div></header>
+<main>
+<section class="k" id="kpi"></section>
+<section><h2>What needs attention</h2><div id="ins"></div></section>
+<section><h2>Andhra Pradesh heatmap</h2><div class="bar" id="met"></div><div id="leg"></div><div id="geo"><div><svg id="map" viewBox="0 0 790 670" role="img" aria-label="Andhra Pradesh district heatmap"></svg><div id="sel" aria-live="polite">Select a circle or a district for details.</div></div><div id="list"></div></div><p class="m">State outline with circles at approximate district headquarters. District boundaries are not drawn. Numbers are ranks for the chosen measure.</p></section>
+<section><h2>Date-wise trend</h2><div id="trend"></div>
+<details><summary>Add another report date</summary><p class="m">Paste one line per district, separated by tabs (copy from Excel): District, Total LPs, Allocated LPs, Booked LPs, Total extent, Booked extent. Names must match the table below. Dates you add are saved in this browser only.</p>
+<div class="bar"><label for="nd">Date</label><input type="date" id="nd"></div><textarea id="paste" aria-label="District rows"></textarea><div class="bar"><button id="add">Add date</button><span id="msg" role="status"></span></div></details></section>
+<section><h2>District register</h2><p class="m">Choose a quick view, search, or select a column heading to sort.</p><div class="bar" id="views"></div><div class="bar"><input id="q" placeholder="Search district" aria-label="Search district"></div><p id="count" role="status"></p><div class="x"><table id="tb"></table></div></section>
+<p class="m">Source: district-wise reports as on 22.12.2026 and 23.12.2026. Percentages are recalculated from the counts. The reports do not state the unit of extent. In the 22.12.2026 report, Parvathipuram Manyam shows 101 more allocated LPs than total LPs.</p>
+</main>
+<script>
+const BASE=`Dr. B.R. Ambedkar Konaseema,453266,322910,0,227272,0
+East Godavari,416699,322501,119,347417,269
+Sri Sathya Sai,1264462,1186741,6253,1146310,6476
+Eluru,532786,484451,63,480619,100
+Prakasam,927575,881906,5946,818473,5814
+Kurnool,963900,925771,7905,1474001,14146
+Annamayya,1647815,1619676,9885,724888,5961
+Krishna,591167,564835,1314,493289,1301
+NTR,409675,386159,1882,418956,2089
+West Godavari,470963,448408,0,286553,0
+Kakinada,428427,416633,1018,300879,790
+Palnadu,993073,983789,2575,985972,2727
+Y.S.R.,955183,946603,36177,943261,46816
+S.P.S.R. Nellore,994585,987014,2028,997080,2489
+Bapatla,611684,605223,1329,474687,1412
+Anantapur,874783,868396,5049,1534812,10831
+Srikakulam,2131214,2124913,2455,552787,371
+Guntur,481099,475646,1304,403361,1866
+Markapuram,771334,767916,27441,786717,26850
+Tirupati,1370395,1368182,8034,587098,3804
+Nandyal,807732,806201,15009,1086655,23462
+Chittoor,1055322,1054038,8222,453701,3555
+Vizianagaram,2519657,2519594,13033,516297,3394
+Alluri Sitharama Raju,379921,379921,3392,317084,3375
+Anakapalli,1252280,1252280,1366,330826,385
+Polavaram,88078,88078,127,140844,229
+Visakhapatnam,130658,130658,176,25975,33
+Parvathipuram Manyam,834619,834720,947,335078,553`;
+const NEXT=`Dr. B.R. Ambedkar Konaseema,453282,347977,0,227467,0
+East Godavari,416699,348049,261,347430,503
+Sri Sathya Sai,1264468,1216772,9577,1150102,9829
+Eluru,532805,495365,140,480666,204
+Prakasam,927608,897675,7779,821085,7513
+Kurnool,963941,928592,11332,1475111,20157
+Annamayya,1647923,1644121,15533,727667,9096
+Krishna,591678,582098,1855,493690,1893
+NTR,409633,386984,2187,418914,2435
+West Godavari,470963,449916,0,286584,0
+Kakinada,428428,419594,1501,301123,1202
+Palnadu,993220,984302,3877,986218,4022
+Y.S.R.,955228,951910,43007,945876,56301
+S.P.S.R. Nellore,994586,988733,3328,997168,3903
+Bapatla,611684,605239,2158,474736,2187
+Anantapur,875145,872102,7989,1536195,16632
+Srikakulam,2131216,2129785,3064,552844,499
+Guntur,481100,480425,1707,403395,2324
+Markapuram,771516,768160,37094,787664,35163
+Tirupati,1370409,1368196,12059,587193,5348
+Nandyal,807749,806218,21285,1087759,33666
+Chittoor,1055468,1055197,11616,454727,4821
+Vizianagaram,2519667,2519604,24034,517306,5942
+Alluri Sitharama Raju,379921,379921,5630,317084,5659
+Anakapalli,1252293,1252293,2145,330844,552
+Polavaram,88078,88078,297,140844,584
+Visakhapatnam,130658,130658,176,25976,33
+Parvathipuram Manyam,834723,834723,1683,335274,935`;
+const $=id=>document.getElementById(id),f=n=>n.toLocaleString('en-IN'),pc=(a,b)=>b?a/b*100:0,p=v=>v.toFixed(2)+'%';
+const parse=s=>s.trim().split('\n').map(l=>{const c=l.split(l.includes('\t')?'\t':',').map(x=>x.trim()),n=c.slice(1).map(x=>x===''?NaN:+x.replace(/,/g,''));return{d:c[0],tl:n[0],al:n[1],bl:n[2],te:n[3],be:n[4],ok:n.length==5&&n.every(v=>v>=0)}});
+const base=parse(BASE),names=base.map(r=>r.d);const own={'2026-12-22':base,'2026-12-23':parse(NEXT)};let snaps={...own},added={};
+try{added=JSON.parse(localStorage.getItem('snaps'))||{};Object.assign(snaps,added,own)}catch(e){}
+let cur,metric='pe',sort='pe',dir=-1;
+const calc=r=>({...r,bal:r.tl-r.al,pl:pc(r.bl,r.tl),pe:pc(r.be,r.te)});
+const sum=a=>calc(a.reduce((t,r)=>{for(const k of['tl','al','bl','te','be'])t[k]+=r[k];return t},{tl:0,al:0,bl:0,te:0,be:0}));
+const day=d=>d.split('-').reverse().join('.');
+const M={pe:'Extent booked %',pl:'LPs booked %',be:'Booked extent',bl:'Booked LPs',bal:'LPs to be allotted'};
+const show=(k,v)=>k[0]=='p'?p(v):f(v);
+function render(){
+const dates=Object.keys(snaps).sort(),prev=dates[dates.indexOf(cur)-1],P=prev&&sum(snaps[prev]),was={};if(prev)snaps[prev].forEach(r=>was[r.d]=r.be);const rows=snaps[cur].map(r=>({...calc(r),nw:prev?r.be-was[r.d]:'–'})),S={...sum(rows),nw:prev?rows.reduce((t,r)=>t+r.nw,0):'–'};
+const chg=k=>P?`Change since ${day(prev)}: ${S[k]>=P[k]?'+':''}${f(S[k]-P[k])}`:'';
+$('kpi').innerHTML=[['Extent booked',p(S.pe),`${f(S.be)} of ${f(S.te)}`,P?`Up from ${p(P.pe)}. ${chg('be')}`:''],['LPs booked',f(S.bl),`${p(S.pl)} of ${f(S.tl)} LPs`,chg('bl')],['LPs allotted',p(pc(S.al,S.tl)),`${f(S.al)} allotted`,chg('al')],['LPs to be allotted',f(S.bal),'Net of all districts',chg('bal')]].map(a=>`<div>${a[0]}<b>${a[1]}</b><span class="m">${a[2]}</span><br><span class="m">${a[3]}</span></div>`).join('');
+const by=k=>[...rows].sort((a,b)=>b[k]-a[k]),top=by('be').slice(0,4),zero=rows.filter(r=>!r.be).map(r=>r.d),low=rows.filter(r=>r.be&&r.pe<.1).map(r=>r.d);
+$('ins').innerHTML=[`${top.map(r=>r.d).join(', ')} together account for <b>${pc(top.reduce((t,r)=>t+r.be,0),S.be).toFixed(1)}%</b> of booked extent.`,zero.length?`No booking yet: <b>${zero.join(', ')}</b>.`:'Every district has started booking.',low.length?`Started but below 0.10% of extent: ${low.join(', ')}.`:'',`Largest allotment backlog: ${by('bal').slice(0,3).map(r=>`${r.d} (${f(r.bal)})`).join(', ')}.`,prev?`Most new extent booked since ${day(prev)}: ${by('nw').slice(0,3).map(r=>`<b>${r.d}</b> (+${f(r.nw)})`).join(', ')}.`:''].filter(Boolean).map(t=>`<p>${t}</p>`).join('');
+map(rows);
+$('met').innerHTML=Object.keys(M).map(k=>`<button data-k="${k}" aria-pressed="${k==metric}">${M[k]}</button>`).join('');
+$('trend').innerHTML=dates.length<2?'<p>Only one report date is loaded.</p>':dates.map(d=>{const s=sum(snaps[d]),m=Math.max(...dates.map(x=>sum(snaps[x]).be),1);return`<div class="r"><span>${day(d)}</span><div class="t"><i style="width:${s.be/m*100}%"></i></div><span>${f(s.be)}</span></div>`}).join('');
+table(rows,S)}
+const OUT="M337 563L337 569L335 567L335 567L337 563ZM547 253L547 256L550 253L545 261L545 261L544 264L540 256L547 253ZM543 254L543 251L536 253L536 250L531 252L540 256L543 264L540 266L543 266L540 269L544 268L509 285L488 294L471 289L454 289L452 292L456 291L441 301L432 328L419 341L420 348L415 352L401 354L397 347L401 351L400 341L388 337L364 344L348 358L342 378L330 393L327 417L331 444L328 443L331 444L341 466L334 514L346 543L345 561L353 581L336 553L336 564L333 554L327 566L334 574L334 574L347 578L348 583L352 582L352 588L344 577L337 577L329 571L322 572L326 577L319 580L315 591L295 598L302 603L298 606L292 604L290 597L282 600L278 594L266 593L262 595L267 597L267 606L260 609L260 612L256 615L252 611L247 611L241 624L233 624L224 617L218 618L216 621L219 623L215 623L214 616L197 619L197 625L193 623L189 627L192 633L182 651L183 656L176 652L179 655L174 659L174 664L165 664L155 656L148 657L152 653L153 640L159 640L163 632L172 635L174 640L171 628L174 629L173 622L178 620L179 613L185 609L182 606L185 599L183 595L180 599L175 594L165 593L168 592L164 589L167 567L152 566L148 569L149 563L145 560L138 561L135 558L140 557L140 540L134 536L134 540L128 539L125 543L128 530L121 535L119 532L112 532L113 539L102 546L102 552L96 547L92 549L94 552L87 553L84 551L84 556L81 554L77 557L78 545L73 545L75 541L58 541L56 536L51 539L51 533L49 539L46 540L49 543L50 550L39 551L36 548L33 551L31 544L37 532L27 523L31 518L22 512L23 509L28 506L36 508L36 520L45 521L48 526L64 523L68 527L67 535L71 537L75 528L70 528L71 524L65 523L72 515L67 515L67 513L71 508L83 508L81 498L72 492L70 495L74 504L71 506L68 498L61 497L61 492L47 492L43 504L28 501L29 496L22 490L22 486L28 485L31 477L21 478L11 465L13 447L19 445L21 431L21 429L11 428L12 418L14 416L22 422L38 422L41 425L49 409L45 403L49 399L44 392L40 393L36 381L31 376L36 375L36 362L42 360L45 362L46 359L38 352L40 345L37 340L42 333L58 329L111 338L119 335L130 339L133 335L140 342L153 332L155 322L169 317L184 319L189 315L199 322L204 323L210 316L210 309L217 314L219 305L229 300L243 303L247 301L248 274L252 269L267 267L301 252L304 256L309 255L313 261L318 261L329 244L321 239L323 234L327 228L335 226L340 221L347 224L358 244L361 240L366 246L376 249L380 246L376 243L378 232L370 230L369 233L357 228L360 217L365 223L370 214L376 211L385 216L384 219L392 219L402 222L406 210L410 210L409 205L418 207L434 202L436 193L444 193L450 186L458 189L466 180L467 166L474 152L494 142L491 136L496 131L510 126L517 119L530 121L538 127L540 120L547 120L547 111L550 111L544 105L552 94L547 93L552 88L549 84L560 71L568 81L566 86L572 88L571 98L575 102L578 96L588 92L592 81L600 84L602 89L616 87L617 82L612 81L619 71L614 70L616 66L612 66L612 61L624 48L631 53L632 48L636 49L649 42L650 39L644 32L647 33L644 29L643 33L640 26L650 25L655 30L655 18L659 19L659 24L662 24L663 18L667 20L671 10L680 24L679 26L683 33L686 34L682 27L687 24L695 43L710 45L715 51L739 46L739 38L742 40L741 37L744 37L742 35L748 34L747 24L752 27L762 18L764 24L766 20L770 20L764 13L775 10L774 14L780 18L741 69L719 90L719 94L666 123L662 130L655 133L644 153L640 156L636 154L639 157L631 166L573 195L550 213L539 232L545 241L549 240L549 231L546 226L549 229L548 251L543 254Z",HQ=[[515, 270], [491, 217], [112, 508], [426, 247], [317, 377], [134, 342], [178, 570], [432, 307], [382, 263], [467, 270], [539, 227], [317, 305], [209, 478], [313, 480], [363, 340], [91, 457], [702, 90], [359, 291], [252, 351], [266, 557], [176, 377], [236, 605], [647, 110], [572, 130], [601, 170], [491, 170], [640, 150], [649, 45]];
+const COL=['#eeeeee','#fee8a8','#fdbb5c','#f37a32','#d0392b','#7f0f24'];
+function map(rows){const k=metric,pct=k[0]=='p',v=rows.map(r=>r[k]).filter(x=>x>0).sort((a,b)=>a-b);
+const cut=pct?[.25,.5,1,2]:[.2,.4,.6,.8].map(q=>v[Math.floor(q*v.length)]||0);
+const bin=x=>x<=0?0:1+cut.filter(c=>x>=c).length,ink=b=>b>3?'#fff':'#14201f';
+const lab=['Zero',`Above 0 to below ${show(k,cut[0])}`,...[0,1,2].map(i=>`${show(k,cut[i])} to below ${show(k,cut[i+1])}`),`${show(k,cut[3])} and above`];
+$('leg').innerHTML=lab.map((l,i)=>`<span><i class="s" style="background:${COL[i]};border:1px solid #999"></i>${l} (${rows.filter(r=>bin(r[k])==i).length})</span>`).join('');
+const R=rows.map((r,i)=>({...r,at:HQ[names.indexOf(r.d)]})).sort((a,b)=>b[k]-a[k]);
+const txt=r=>`${r.d}: ${M[k]} ${show(k,r[k])}. Booked extent ${f(r.be)} of ${f(r.te)} (${p(r.pe)}); booked LPs ${f(r.bl)}.`;
+$('map').innerHTML=`<path d="${OUT}" fill="#f6f8f7" stroke="#47605c" stroke-width="1.5"/>`+R.map(r=>`<circle cx="${r.at[0]}" cy="${r.at[1]}" r="34" fill="${COL[bin(r[k])]}" opacity="${r[k]>0?.3:0}"/>`).join('')+R.map((r,i)=>`<g data-i="${i}" tabindex="0"><title>${txt(r)}</title><circle cx="${r.at[0]}" cy="${r.at[1]}" r="13" fill="${COL[bin(r[k])]}" stroke="#333"/><text x="${r.at[0]}" y="${r.at[1]+4}" text-anchor="middle" font-size="12" font-weight="700" fill="${ink(bin(r[k]))}">${i+1}</text></g>`).join('');
+$('list').innerHTML=R.map((r,i)=>`<div data-i="${i}"><span class="s" style="background:${COL[bin(r[k])]};color:${ink(bin(r[k]))}">${i+1}</span>${r.d}<b>${show(k,r[k])}</b></div>`).join('');
+for(const id of['map','list']){$(id).onclick=$(id).onkeydown=e=>{const t=e.target.closest('[data-i]');if(t)$('sel').textContent=txt(R[t.dataset.i])}}
+$('sel').textContent='Select a circle or a district for details.'}
+const V={all:['All districts'],top:['Top 5 booked %','pe',-1],bot:['Lowest 5 booked %','pe',1],below:['Below state average','pe',1],zero:['No booking','d',1],back:['Top 5 allotment backlog','bal',-1],new:['Top 5 new booking','nw',-1]};
+let view='all';
+function table(rows,S){const C=[['d','District'],['tl','Total LPs'],['al','Allotted LPs'],['bal','To be allotted'],['bl','Booked LPs'],['pl','LPs booked %'],['te','Total extent'],['be','Booked extent'],['pe','Extent booked %'],['nw','New extent booked']];
+let list=[...rows];if(view=='zero')list=list.filter(r=>!r.be);if(view=='below')list=list.filter(r=>r.pe<S.pe);
+list.sort((a,b)=>(sort=='d'?a.d.localeCompare(b.d):a[sort]-b[sort])*dir);
+if(['top','bot','back','new'].includes(view))list=list.slice(0,5);
+list=list.filter(r=>r.d.toLowerCase().includes($('q').value.toLowerCase()));
+const tint=v=>v<=0?'#f8c9c4':v<S.pe?'#ffe3b3':'#c5ebd6';
+const tr=(r,c)=>`<tr class="${c}">`+C.map(([k])=>`<td>${k=='d'?r.d:k[0]=='p'&&!c?`<span class="pill" style="background:${tint(r[k]==0?0:k=='pe'?r.pe:r.pl*S.pe/S.pl)}">${p(r[k])}</span>`:show(k,r[k])}</td>`).join('')+'</tr>';
+$('views').innerHTML=Object.keys(V).map(k=>`<button data-v="${k}" aria-pressed="${k==view}">${V[k][0]}</button>`).join('');
+$('count').textContent=`Showing ${list.length} of ${rows.length} districts. Percentage colours: red is zero, amber is below the state figure, green is at or above it.`;
+$('tb').innerHTML='<tr>'+C.map(([k,l])=>`<th><button data-s="${k}">${l}${k==sort?(dir<0?' ↓':' ↑'):''}</button></th>`).join('')+'</tr>'+list.map(r=>tr(r,'')).join('')+tr({...S,d:'State total'},'tot')}
+function dates(sel){const d=Object.keys(snaps).sort();cur=sel||d[d.length-1];$('date').value=cur;$('dn').textContent=cur==d[d.length-1]?'Showing the latest report':'';render()}
+$('date').onchange=e=>{const want=e.target.value,d=Object.keys(snaps).sort();if(!want)return dates();const use=[...d].reverse().find(x=>x<=want)||d[0];dates(use);if(use!=want){$('date').value=want;$('dn').textContent=`No report for ${day(want)}. Showing ${day(use)}.`}};
+$('latest').onclick=()=>dates();$('q').oninput=render;
+document.onclick=e=>{const b=e.target.closest('[data-k],[data-s],[data-v]');if(!b)return;if(b.dataset.k)metric=b.dataset.k;else if(b.dataset.v){view=b.dataset.v;sort=V[view][1]||'pe';dir=V[view][2]||-1;$('q').value=''}else{dir=sort==b.dataset.s?-dir:-1;sort=b.dataset.s}render()};
+$('add').onclick=()=>{const d=$('nd').value,r=parse($('paste').value),say=t=>$('msg').textContent=t;
+if(!d||own[d])return say('Choose a date other than 22.12.2026 or 23.12.2026.');
+const bad=r.find(x=>!x.ok||!names.includes(x.d));if(bad)return say(`Check the line for “${bad.d}”: the name or numbers don’t match.`);
+if(new Set(r.map(x=>x.d)).size!=names.length||r.length!=names.length)return say(`Paste all ${names.length} districts, once each.`);
+snaps[d]=added[d]=r;let note='Added and saved in this browser.';try{localStorage.setItem('snaps',JSON.stringify(added))}catch(e){note='Added for this visit; this browser could not save it.'}dates(d);say(note)};
+let wd=innerWidth;addEventListener('resize',()=>{if(innerWidth!=wd){wd=innerWidth;render()}});
+dates();
+</script></body></html>
