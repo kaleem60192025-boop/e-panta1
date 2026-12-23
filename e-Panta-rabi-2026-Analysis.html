@@ -1,0 +1,48 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>e-Panta Kharif 2026 Analysis</title>
+<meta name="claude:search" content="Two-tab portal for e-Panta Kharif 2026 with district-wise booking and village-wise land parcel sections, each opening a detailed dashboard. Paddy-field themed design.">
+<link href="https://fonts.googleapis.com/css2?family=Anek+Latin:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#eef4ea;--card:#fff;--ink:#10261a;--mute:#52685a;--line:#d3e0d0;--a:#17663a;--soft:#e3f0e4;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0c1810;--card:#14241a;--ink:#eaf3ea;--mute:#a2b8a8;--line:#294032;--a:#67cf8f;--soft:#1b3325}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Anek Latin",system-ui,sans-serif}
+.w{max-width:1000px;margin:auto}
+header{position:relative;overflow:hidden;background:linear-gradient(#0d3b24,#176b3c);color:#fff;padding:52px 20px 130px}
+header:after{content:"";position:absolute;left:-25%;right:-25%;bottom:-20px;height:120px;background:repeating-conic-gradient(from 270deg at 50% -40%,#e8a913 0 2deg,#2f7d3d 2deg 6deg);border-top:4px solid #f3c64a;border-radius:50% 50% 0 0/40px 40px 0 0}
+h1{margin:0;font-size:clamp(2.1rem,6vw,3.8rem);line-height:1.05;font-weight:800}header p{margin:12px 0 0;font-size:1.15rem}
+main{padding:0 16px 40px}
+[role=tablist]{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:-44px}
+[role=tab]{display:flex;gap:14px;align-items:center;text-align:left;font:inherit;color:inherit;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:18px;cursor:pointer;box-shadow:0 12px 28px -18px #06351c}
+[role=tab] svg{flex:none;width:44px;height:44px;padding:9px;border-radius:12px;background:var(--soft);color:var(--a)}
+[role=tab] b{display:block;line-height:1.2;font-size:1.15rem}[role=tab] small{color:var(--mute)}
+[aria-selected=true]{border-color:var(--a)}[aria-selected=true] svg{background:var(--a);color:var(--card)}
+section{margin-top:22px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:clamp(22px,5vw,44px)}
+h2{margin:0 0 8px;font-size:clamp(1.5rem,4vw,2rem);line-height:1.15}section p{margin:0;color:var(--mute);max-width:60ch}
+ul{list-style:none;padding:0;margin:26px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+li{background:var(--soft);border-radius:14px;padding:16px}li strong{display:block}
+a{display:inline-block;background:var(--a);color:var(--card);text-decoration:none;font-weight:600;padding:14px 26px;border-radius:12px}a:hover{filter:brightness(1.12)}
+:focus-visible{outline:3px solid #e8a913;outline-offset:3px}
+@media(max-width:600px){[role=tab]{flex-direction:column;align-items:flex-start;padding:14px}[role=tab] small{display:none}}
+</style></head><body>
+<header><div class="w"><h1>e-Panta Kharif 2026 Analysis</h1><p>Crop booking and land parcel review, from district to village</p></div></header>
+<main class="w">
+<div role="tablist">
+<button role="tab" id="t-district"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V11M10 20V4M16 20v-6M3 20h18"/></svg><span><b>District-wise booking</b><small>Compare progress across districts</small></span></button>
+<button role="tab" id="t-village"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2zM9 3v16M15 5v16"/></svg><span><b>Village-wise land parcels</b><small>Follow parcels village by village</small></span></button>
+</div>
+<section id="district" role="tabpanel">
+<h2>District-wise booking analysis</h2><p>Open the district dashboard to review crop booking progress and decide where follow-up is needed.</p>
+<ul><li><strong>Booking progress</strong>See how far each district has reached.</li><li><strong>District comparison</strong>Spot leading and lagging districts.</li><li><strong>Follow-up</strong>Prioritise districts with pending work.</li></ul>
+<a href="Rabi-2026–27-Dashboard-District">Open district dashboard</a></section>
+<section id="village" role="tabpanel" hidden>
+<h2>Village-wise land parcel analysis</h2><p>Open the land parcel dashboard to check parcel status in each village.</p>
+<ul><li><strong>Parcel status</strong>Check booked and pending parcels.</li><li><strong>Village detail</strong>Look closely at one village at a time.</li><li><strong>Field action</strong>Plan visits where parcels remain.</li></ul>
+<a href="land_parcel_dashboard_villagewise.html">Open village dashboard</a></section>
+</main>
+<script>
+const ids=['district','village'];
+function show(){const v=location.hash==='#village'?'village':'district';for(const i of ids){document.getElementById(i).hidden=i!==v;document.getElementById('t-'+i).setAttribute('aria-selected',i===v)}}
+for(const i of ids)document.getElementById('t-'+i).onclick=()=>{location.hash=i;show()};
+onhashchange=show;show();
+</script></body></html>
